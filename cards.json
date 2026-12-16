@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "updated": "2026-12-16",
  "about": "Prep Daily deck. Add cards here; see README for the format.",
  "cards": [
@@ -3055,6 +3055,2220 @@
     "Asking about perks first"
    ],
    "followup": "Which question gets the most useful answer for deciding between offers?"
+  },
+  {
+   "id": "iq-01",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "Two equal-sized cubes, one aluminium, one steel, both start at the same high temperature on a bench. Which cools faster?",
+   "answer": "**Usually aluminium**, but the reasoning is what they're testing.\n\n- Small metal blocks have a low Biot number, so each cools almost uniformly. The time constant is τ = ρcV/(hA). Same size means same V and A, so it comes down to **volumetric heat capacity ρc**.\n- Aluminium: 2700 × 900 ≈ 2.4 MJ/m³K. Steel: 7850 × 470 ≈ 3.7 MJ/m³K. Steel stores ~50% more heat per degree, so **aluminium cools faster** when convection dominates.\n- **Twist:** if they're glowing hot, **radiation** dominates, and bare aluminium has low emissivity (~0.05–0.1) while oxidised steel is ~0.7+. Then steel can shed heat faster at first.\n\nHigher thermal conductivity alone isn't the answer: it only evens out the temperature inside the block.",
+   "look_for": [
+    "Uses ρc and the time constant, not just 'aluminium conducts better'",
+    "Mentions emissivity and radiation"
+   ],
+   "mistakes": [
+    "Saying conductivity decides it"
+   ],
+   "followup": "Which would you rather hold after 10 seconds, and why does aluminium feel colder at room temperature?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-02",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 1,
+   "sketch": "Draw both cross-sections and shade where the bending stress is highest.",
+   "q": "A hollow tube and a solid rod: which is harder to bend?",
+   "answer": "**It depends what's held equal. Ask!**\n\n- **Same outer diameter:** the solid rod is stiffer, but only slightly. The core contributes little because bending stress and strain are zero at the centre and highest at the surface. A tube with ID = OD/2 keeps ~94% of the stiffness for 75% of the mass.\n- **Same mass (same area):** the **tube wins by a lot**, since material moved outward raises I = π(D⁴ − d⁴)/64. A tube twice the diameter at the same mass is ~7× stiffer.\n\nLimit: walls too thin buckle locally (keep D/t below ~50 for metal tubes).",
+   "look_for": [
+    "Asks what is held constant",
+    "Explains with I and the stress distribution"
+   ],
+   "mistakes": [
+    "Answering without stating the assumption"
+   ],
+   "followup": "Why do bike frames, drone arms and bones use tubes?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-03",
+   "companies": [],
+   "diff": 3,
+   "sketch": "Draw both tanks with the water height h and the outlet area a.",
+   "q": "A cylindrical tank and an inverted-cone tank have the same top radius R and height H and the same small outlet at the bottom. Which empties faster, and by how much?",
+   "answer": "**The cone, about 5× faster.**\n\nOutflow speed is Torricelli's v = √(2gh), so at the start both drain at the same rate (same H, same outlet). But:\n- The cone only holds **1/3** the volume.\n- As the level drops, the cone's surface area shrinks (A ∝ h²), so the level falls ever faster, while the cylinder keeps draining at a low head for a long time.\n\nIntegrate a·√(2gh)·dt = −A(h)·dh:\n- Cylinder: t ∝ πR² · 2√H\n- Cone: t ∝ (πR²/H²) · (2/5)H^(5/2) = πR² · (2/5)√H\n\nRatio = (2/5)/2 = **1/5**.",
+   "look_for": [
+    "Torricelli",
+    "Sets up the differential volume balance",
+    "Sanity check: same initial flow, 1/3 the volume, so more than 3× faster"
+   ],
+   "mistakes": [
+    "Saying they're equal because H is equal",
+    "Stopping at 'cone holds 1/3, so 3×'"
+   ],
+   "followup": "What if the cone were the right way up (point at the top)?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-04",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "Two coil springs of the same wire: one has coil diameter 2D and length 2L, the other D and L. Under the same repeated (dynamic) load, which fails first?",
+   "answer": "**The big one, at the same load.**\n\nWire shear stress: τ ≈ K_w · 8FD/(πd³). Same wire d and same force F, so **doubling coil diameter roughly doubles the stress** (slightly less, as the Wahl correction is smaller for a larger D/d). Fatigue life drops sharply with stress, so the big spring fails first.\n\n**But ask the question back:** same load or same deflection? The big spring is much softer (k ∝ 1/(D³n): 2× D and 2× coils gives 1/16 the rate). At the **same deflection** it sees 1/16 the force, so ~1/8 the stress: the small spring fails first.\n\nAlso, the big spring's natural frequency is much lower, so under dynamic load it's more likely to hit **surge resonance**.",
+   "look_for": [
+    "Uses τ ∝ FD/d³",
+    "Asks whether load or deflection is controlled",
+    "Mentions resonance for dynamic loads"
+   ],
+   "mistakes": [
+    "Picking one answer with no assumption"
+   ],
+   "followup": "How would you design a spring for long fatigue life?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-05",
+   "companies": [],
+   "diff": 3,
+   "q": "Two balloons of the same rubber, one small and one large, are connected through a closed valve. You open the valve. What happens?",
+   "answer": "**The small balloon shrinks and the large one grows.** Counterintuitive.\n\nRubber's pressure–radius curve isn't monotonic: pressure rises sharply at first, peaks, then **falls** as the balloon gets bigger (thin-wall: p ∝ wall tension/r, and the membrane thins as it stretches). Past the peak, a **smaller balloon has higher internal pressure** than a larger one.\n\nSo air flows from small to large until the small one is nearly empty (back on the steep early part of its curve), and pressures balance.\n\nSame physics as Laplace's law for bubbles: Δp = 2γ/r, smaller bubbles have higher pressure.",
+   "look_for": [
+    "Pressure–radius curve with a peak",
+    "Links to Laplace's law"
+   ],
+   "mistakes": [
+    "Assuming they equalise to the same size"
+   ],
+   "followup": "Why is the first breath into a new balloon the hardest?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-06",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 1,
+   "sketch": "Draw the strip before and after heating, labelling steel and brass.",
+   "q": "A strip of steel bonded on top of a strip of brass is heated from below. What happens?",
+   "answer": "**It curls upward, toward the steel side.**\n\nBrass expands more than steel (α ≈ 19 vs 12 ×10⁻⁶ /°C). Bonded together, the brass side gets longer, so it ends up on the **outside (convex)** of the curve, with steel on the inside. Brass on the bottom → the ends curl up.\n\nThat's a bimetallic strip: old thermostats, circuit-breaker thermal trips, and why bonded dissimilar materials warp in a drive unit or a PCB as temperature changes.",
+   "look_for": [
+    "Knows which expands more",
+    "Higher-α side ends up convex"
+   ],
+   "mistakes": [
+    "Getting the direction backwards"
+   ],
+   "followup": "Where else does CTE mismatch bend or stress an assembly?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-07",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 1,
+   "q": "A metal plate has a hole in it. You heat the plate evenly. Does the hole get bigger or smaller?",
+   "answer": "**Bigger.** Heating scales every dimension by (1 + αΔT), like enlarging a photo, holes included. The ring of material around the hole gets longer, so its inner circle grows too.\n\nPractical use: heating a hub to slip it over a shaft for a shrink fit.",
+   "look_for": [
+    "Uniform scaling argument"
+   ],
+   "mistakes": [
+    "Thinking the material grows into the hole"
+   ],
+   "followup": "Would you heat the bearing or the housing to fit a bearing into an aluminium bore?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-08",
+   "companies": [],
+   "diff": 2,
+   "q": "You're in a boat in a pool, holding a heavy rock. You throw the rock into the pool. Does the pool's water level rise, fall or stay the same?",
+   "answer": "**It falls.**\n\n- In the boat, the rock displaces water equal to its **weight** (floating). Rock is ~2.5× denser than water, so that's ~2.5× the rock's volume.\n- On the bottom, it displaces only its **volume**.\n\nLess water displaced, so the level drops.",
+   "look_for": [
+    "Weight vs volume displacement"
+   ],
+   "mistakes": [
+    "'Rises because the rock went in the water'"
+   ],
+   "followup": "An ice cube with a steel ball frozen inside floats in a glass. When it melts, what does the level do? (Falls, same reason.)",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-09",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 1,
+   "q": "A 2×4 plank (actual ~38 × 89 mm) spans a gap. How much stiffer is it on edge than laid flat?",
+   "answer": "Stiffness ∝ I = bh³/12. Flipping swaps b and h, so the ratio is (h/b)² = (89/38)² ≈ **5.5× stiffer on edge** (and ~2.3× stronger, since strength goes with bh²).\n\nIt's why joists stand on edge, and why ribs on a moulded part are tall and thin.",
+   "look_for": [
+    "Derives (h/b)² quickly"
+   ],
+   "mistakes": [
+    "Saying 2×"
+   ],
+   "followup": "Why don't we make joists even taller and thinner? (Lateral-torsional buckling.)",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-10",
+   "companies": [
+    "bonsai"
+   ],
+   "diff": 2,
+   "sketch": "Draw the FBD of the hanging load with the two rope tensions at angle θ from vertical.",
+   "q": "A 1 kN load hangs from the middle of a rope tied between two posts. What happens to the rope tension as you pull the rope flatter?",
+   "answer": "Each side makes angle θ with vertical: 2T·cos θ = W → **T = W/(2 cos θ)**.\n\n- Hanging straight (θ = 0): T = 500 N each\n- 60° from vertical (120° between ropes): T = **W** = 1 kN each\n- 85°: T ≈ 5.7 kN\n- Perfectly flat: **infinite**. You can never pull a loaded rope perfectly straight.\n\nSame reason a slack-line anchor or a lifting sling at a shallow angle sees huge loads.",
+   "look_for": [
+    "FBD and the cos θ term",
+    "The 120° = W rule of thumb"
+   ],
+   "mistakes": [
+    "Thinking tension drops as the rope gets tighter-looking"
+   ],
+   "followup": "What sling angle would you allow when lifting a 300 kg bin?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-11",
+   "companies": [],
+   "diff": 2,
+   "q": "You sit in a chair hanging from a rope that goes over a pulley, and you pull yourself up on the other end of the rope. How hard do you pull, relative to your weight (plus chair)?",
+   "answer": "**Half your total weight.** Two rope segments support you and the chair: the one attached to the chair and the one in your hands. Each carries tension T, so 2T = W, T = W/2.\n\nIt's a classic free-body puzzle: draw a box around you and the chair, and count rope cuts.",
+   "look_for": [
+    "Draws the system boundary around person and chair"
+   ],
+   "mistakes": [
+    "Saying W because 'a single pulley gives no advantage'"
+   ],
+   "followup": "What if you stood on the ground instead and pulled the chair up?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-12",
+   "companies": [],
+   "diff": 3,
+   "q": "A bicycle stands upright, crank at the bottom. You pull the bottom pedal backward (horizontally). Which way does the bike move, and which way does the crank turn?",
+   "answer": "**The bike rolls backward**, and the crank turns the **forward-pedalling** way relative to the frame (the pedal moves back relative to the ground, just not as fast as the bike).\n\nWhy: through the gearing, the backward force on the pedal makes a forward torque on the crank, but the rear wheel's ground contact point moves much more per crank turn than the pedal. Net effect from energy and moments: the bike goes the way you pull.\n\nGreat example of not trusting first instinct: do the moments about the wheel contact point.",
+   "look_for": [
+    "Uses moments or energy, not intuition"
+   ],
+   "mistakes": [
+    "Saying it moves forward because the crank turns forward"
+   ],
+   "followup": "Would a very low gear change the answer?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-13",
+   "companies": [],
+   "diff": 2,
+   "sketch": "Draw the spool on the floor with the thread coming off the bottom of the inner hub.",
+   "q": "A spool of thread sits on the floor. You pull the thread horizontally from the bottom of the inner hub. Which way does the spool roll?",
+   "answer": "**Toward you, winding up the thread.**\n\nTake moments about the contact point with the floor (the instantaneous pivot). The thread's line of action passes **below** the axle but above the floor contact, so its moment rolls the spool toward you. If you raise the angle until the thread's line passes through the contact point, the spool slides without rolling; steeper than that, it rolls away.",
+   "look_for": [
+    "Moments about the contact point"
+   ],
+   "mistakes": [
+    "Moments about the centre, which hides the friction force"
+   ],
+   "followup": "At what angle does it just slide?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-14",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "A solid cylinder and a hollow pipe of the same mass and outer radius roll down the same ramp. Which reaches the bottom first?",
+   "answer": "**The solid cylinder.**\n\nEnergy goes into translation and rotation: mgh = ½mv² + ½Iω². With I = k·mr²: v = √(2gh/(1 + k)).\n- Solid cylinder k = 1/2 → v = √(4gh/3)\n- Thin hoop k = 1 → v = √(gh)\n\nMass and radius cancel. Only the shape (k) matters. Less of the energy goes into spinning, so the solid one is faster.",
+   "look_for": [
+    "Energy split, k factor",
+    "Notices mass and radius cancel"
+   ],
+   "mistakes": [
+    "Saying the heavier or larger one wins"
+   ],
+   "followup": "Why does a flywheel store energy in a rim rather than a solid disk?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-15",
+   "companies": [],
+   "diff": 1,
+   "q": "How can you tell a raw egg from a hard-boiled one without cracking them?",
+   "answer": "**Spin them.** The boiled egg is rigid and spins smoothly for a long time. The raw egg's liquid lags behind, dissipating energy, so it wobbles and slows quickly.\n\nBonus test: stop it briefly with a finger and let go. The raw egg starts spinning again, because the liquid inside is still turning.",
+   "look_for": [
+    "Rigid body vs fluid coupling"
+   ],
+   "mistakes": [],
+   "followup": "How does sloshing fuel or oil affect a vehicle or drone?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-16",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "Two bolted joints: one is metal-to-metal, the other has a soft gasket. Same bolt, same torque. Which keeps its preload better over time?",
+   "answer": "**The metal-to-metal joint.**\n\nThe gasket is compliant and **creeps and relaxes**: it slowly flattens, the bolt's stretch drops, and preload falls. A soft gasket also makes the clamped members less stiff, so the bolt carries a **larger share of any external cyclic load** (worse fatigue).\n\nFixes: compression limiters (metal stops so the gasket is only squeezed a set amount), O-rings in grooves with metal-to-metal contact, re-torque after settling, longer bolts (more stretch, less sensitive to small relaxation).",
+   "look_for": [
+    "Creep and relaxation",
+    "Joint stiffness ratio"
+   ],
+   "mistakes": [
+    "Assuming torque = permanent preload"
+   ],
+   "followup": "Why does a longer bolt help hold preload?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-17",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 1,
+   "q": "You double a solid shaft's diameter. What happens to its torque capacity and its torsional stiffness?",
+   "answer": "- Strength: τ = 16T/(πd³), so torque capacity ∝ d³ → **8×**\n- Stiffness: GJ/L with J ∝ d⁴ → **16×**\n\nAnd mass only rises 4×. Diameter is the cheapest lever for shafts.",
+   "look_for": [
+    "Correct powers"
+   ],
+   "mistakes": [
+    "Mixing up d³ and d⁴"
+   ],
+   "followup": "How about a 10% diameter increase? (~33% strength, ~46% stiffness.)",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-18",
+   "companies": [
+    "bonsai"
+   ],
+   "diff": 1,
+   "q": "Which is stronger in tension: one rope of diameter d, or two ropes of diameter d/2?",
+   "answer": "**The single rope, 2× stronger.**\n\nStrength ∝ area ∝ d². Two ropes at d/2 have 2 × (d/2)² = d²/2 total: half the area.\n\nIn practice multi-strand ropes and cables use many fine wires for **flexibility and fatigue** life in bending, not for strength.",
+   "look_for": [
+    "Area scaling"
+   ],
+   "mistakes": [
+    "Thinking total diameter matters"
+   ],
+   "followup": "Why are cables for pulleys made of many fine wires?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-19",
+   "companies": [
+    "zipline",
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "Identical bracket shapes, one steel and one aluminium. Which deflects more? Now make them the same mass instead: which is stiffer?",
+   "answer": "**Same shape:** aluminium deflects ~**3× more** (E 69 vs 200 GPa).\n\n**Same mass:** aluminium is ~2.9× less dense, so it can be ~2.9× thicker. Bending stiffness grows with t³, so the aluminium version is about **2.9³/2.9 ≈ 8× stiffer** in bending for a plate, or ~1.7× for a beam you can make deeper.\n\nThat's why aircraft use aluminium: per kilogram, it's stiffer in bending.",
+   "look_for": [
+    "Separates 'same geometry' from 'same mass'",
+    "Thickness cubed"
+   ],
+   "mistakes": [
+    "'Steel is always stiffer'"
+   ],
+   "followup": "Does the same argument work for parts in pure tension? (No: E/ρ is nearly equal.)",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-20",
+   "companies": [
+    "meta"
+   ],
+   "diff": 1,
+   "q": "A metal bench and a wooden bench sit in the same room overnight. Why does the metal one feel colder to sit on?",
+   "answer": "They're the **same temperature**, but your skin senses heat flow, not temperature.\n\nMetal pulls heat away from your skin fast. The governing property is **thermal effusivity** √(kρc): high for metal, low for wood. Contact temperature sits much closer to the bench's temperature for metal.\n\nSame reason a metal-framed headset feels hotter than plastic at the same 42 °C.",
+   "look_for": [
+    "Heat flux, not temperature",
+    "Effusivity"
+   ],
+   "mistakes": [
+    "Saying metal is colder"
+   ],
+   "followup": "How does this affect skin-temperature limits for wearables?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-21",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "Laminar flow in a pipe: you double the pipe diameter and keep the same pressure drop. How much does the flow rate change?",
+   "answer": "**16× more flow.** Hagen–Poiseuille: Q = πΔp·D⁴/(128μL).\n\nPipe diameter is a huge lever. A slightly undersized oil gallery starves a bearing; a slightly bigger one fixes it. (Turbulent flow is less dramatic but still ~D^2.5 or more.)",
+   "look_for": [
+    "D⁴"
+   ],
+   "mistakes": [
+    "Saying 4× because area doubles... quadruples"
+   ],
+   "followup": "What changes in winter when the oil is cold?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-22",
+   "companies": [
+    "zipline"
+   ],
+   "diff": 1,
+   "q": "A sealed, half-full plastic water bottle is on a plane at cruise. What happens to it during descent, and why?",
+   "answer": "It **gets crushed**. The cabin is pressurised to ~0.75–0.8 atm at cruise (equivalent to ~2,000–2,400 m altitude). You sealed the bottle at that pressure. On landing, cabin pressure returns to ~1 atm, so outside pressure exceeds inside.\n\nEngineering version: a sealed enclosure flown or driven across altitudes, or cooled from hot to cold, sees the same differential. That's what breather vents are for.",
+   "look_for": [
+    "Cabin pressure, not outside air"
+   ],
+   "mistakes": [
+    "Saying outside air pressure at 10 km"
+   ],
+   "followup": "What does a sealed box on a robot see between a 50 °C afternoon and a 10 °C night?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-23",
+   "companies": [],
+   "diff": 1,
+   "q": "Why does a pressure cooker cook faster?",
+   "answer": "Water boils when its vapour pressure equals the surrounding pressure. Raising pressure to ~2 atm raises the **boiling point to ~120 °C**, so food sits in hotter water and steam. Reaction rates (cooking) roughly double per ~10 °C, so it's several times faster.\n\nOpposite case: at high altitude water boils below 100 °C, so pasta takes longer.",
+   "look_for": [
+    "Boiling point vs pressure"
+   ],
+   "mistakes": [
+    "'Pressure pushes heat in'"
+   ],
+   "followup": "How would you size the relief valve?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-24",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "Why can an empty aluminium drink can hold a person's weight standing on it, but collapse instantly if you dent its side first?",
+   "answer": "A thin-walled cylinder in compression fails by **buckling**, and buckling is extremely **sensitive to imperfections**. A perfect can carries a surprising load because the wall is a near-perfect shell. A small dent is a huge imperfection that triggers collapse at a fraction of the load.\n\nThat's why real shell structures use large knock-down factors (often 0.3–0.5 of the theoretical buckling load) and why rockets and soda cans are often **pressurised**: internal pressure puts the wall in tension and stabilises it.",
+   "look_for": [
+    "Imperfection sensitivity",
+    "Pressure stabilisation"
+   ],
+   "mistakes": [
+    "Saying the dent removed material"
+   ],
+   "followup": "Why are some rocket tanks pressurised even when empty?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-25",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "A crack is growing in a plate. Why would you drill a small hole at its tip?",
+   "answer": "A sharp crack tip has a near-infinite stress concentration, so it keeps growing. A **crack-stop hole** replaces the sharp tip with a round edge of radius r: K_t ≈ 1 + 2√(a/r) for a crack of length a, much lower than at a sharp tip. The crack stops (or slows) until a proper repair.\n\nSame idea: round windows on aircraft (after the de Havilland Comet failures), radiused corners on cut-outs, relief holes at the end of slots in sheet metal.",
+   "look_for": [
+    "Stress concentration depends on tip radius"
+   ],
+   "mistakes": [
+    "Thinking it removes the crack"
+   ],
+   "followup": "Why did early jet airliners with square windows fail?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-26",
+   "companies": [
+    "bonsai"
+   ],
+   "diff": 2,
+   "sketch": "Draw the scissor jack at low and high positions with the screw force and the load.",
+   "q": "A car scissor jack: at which point in the lift is it hardest to turn the crank?",
+   "answer": "**At the very start, when it's nearly flat.**\n\nThe screw pulls the scissor joints together horizontally. Load W is related to screw force by roughly F_screw = W / tan θ, where θ is the arm angle from horizontal. When flat, θ is small and tan θ → 0, so screw force is huge. As it rises, the mechanical advantage improves.\n\nGeneral lesson: linkages near a **toggle** position have extreme mechanical advantage (good for clamps) or extreme force needs (bad if you're driving into it).",
+   "look_for": [
+    "Force vs angle",
+    "Toggle connection"
+   ],
+   "mistakes": [
+    "Saying the top is hardest because the car is higher"
+   ],
+   "followup": "How would you design the jack so it's easier to start?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-27",
+   "companies": [],
+   "diff": 1,
+   "q": "Why does running hot water over a stuck metal lid on a glass jar help open it?",
+   "answer": "The **metal lid expands more than the glass** (steel α ≈ 12, aluminium 23, glass ~9 ×10⁻⁶ /°C), and it heats faster because metal conducts better. The lid's thread diameter grows relative to the jar's, easing the grip. Bonus: warmth can soften sticky residue.",
+   "look_for": [
+    "CTE difference",
+    "Heats the lid first"
+   ],
+   "mistakes": [],
+   "followup": "What would happen if both were the same material?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-28",
+   "companies": [
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "Why can a car still roll on a tyre at much lower pressure, and what really carries the car's weight?",
+   "answer": "**Air pressure × contact area = load.** At lower pressure, the tyre flattens more and the contact patch grows until p·A balances the wheel load (the rubber carries a little too). A 500 kg corner load at 2.2 bar needs a ~230 cm² patch; at 1.1 bar, ~460 cm².\n\nBigger patch → more rolling resistance and sidewall flexing (heat). Field robots on soft soil sometimes use low pressure deliberately to spread the load and float on mud.",
+   "look_for": [
+    "p·A balance"
+   ],
+   "mistakes": [
+    "Thinking the sidewalls hold the car up"
+   ],
+   "followup": "Why do farm vehicles often run low tyre pressures?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-29",
+   "companies": [
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "In a bicycle wheel, are the spokes in tension or compression? Which spokes carry the rider's weight?",
+   "answer": "**All in tension**: thin spokes can't take compression (they'd buckle). They're pre-tensioned heavily.\n\nThe hub **hangs from the top spokes**. Under load, the bottom spokes near the ground **lose some tension**, while the top ones barely change. The rim is a stiff ring that distributes the load.\n\nGreat example of **preload**: like a bolted joint, preload lets slender members carry loads they otherwise couldn't.",
+   "look_for": [
+    "Pre-tension",
+    "Bottom spokes de-tension"
+   ],
+   "mistakes": [
+    "'The bottom spokes push the hub up'"
+   ],
+   "followup": "What happens to a spoke's fatigue life when the wheel loses tension?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-30",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "Why do water pipes bang when you shut a tap quickly?",
+   "answer": "**Water hammer.** Stopping a moving column of water suddenly converts its momentum into a pressure wave: Δp ≈ ρ·c·Δv (Joukowsky), with c the speed of sound in the pipe (~1,000–1,400 m/s). Stopping water at 2 m/s gives Δp ≈ 1000 × 1200 × 2 ≈ **2.4 MPa (24 bar)**, far above line pressure.\n\nFixes: close valves slowly (longer than the pipe's wave round-trip time), accumulators or air chambers, flexible hoses.",
+   "look_for": [
+    "Momentum → pressure wave",
+    "Joukowsky estimate"
+   ],
+   "mistakes": [],
+   "followup": "Where could this happen in a coolant or hydraulic circuit?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-31",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 1,
+   "q": "A 15-tooth pinion drives a 45-tooth gear. Which wears out first, and why?",
+   "answer": "**The pinion.** It turns 3× faster, so each pinion tooth sees **3× as many mesh cycles** as a gear tooth. Its teeth are also thinner at the root for the same module.\n\nDesigners often make the pinion harder (or of a better material) than the gear, and choose tooth counts without common factors (a hunting tooth ratio) so wear spreads evenly.",
+   "look_for": [
+    "Cycle count reasoning"
+   ],
+   "mistakes": [
+    "Saying the big gear because it carries more torque"
+   ],
+   "followup": "What's a hunting tooth ratio?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-32",
+   "companies": [
+    "bonsai",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "A belt runs between a small pulley and a large pulley. If it slips, which pulley slips first, and why?",
+   "answer": "**The small pulley.** It has less **wrap angle**. Belt friction follows the capstan equation: T_tight/T_slack = e^(μθ). Less θ means less torque before slip.\n\nFixes: an idler to increase wrap on the small pulley, more tension, a toothed (timing) belt.",
+   "look_for": [
+    "Capstan equation",
+    "Wrap angle"
+   ],
+   "mistakes": [
+    "Saying the big one because it has more torque"
+   ],
+   "followup": "How does wrapping a rope a few times around a post let one person hold a boat?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-33",
+   "companies": [],
+   "diff": 2,
+   "q": "A sailor holds a ship's line with modest force by wrapping it 3 times around a post (μ ≈ 0.3). How much force can the ship pull?",
+   "answer": "Capstan equation: T_load = T_hold · e^(μθ). Three wraps: θ = 6π ≈ 18.8 rad → e^(0.3 × 18.8) = e^5.65 ≈ **280×**.\n\nSo a 200 N hold resists ~56 kN. Exponential in wraps: each extra wrap multiplies by e^(0.3 × 2π) ≈ 6.6.",
+   "look_for": [
+    "Exponential with angle in radians"
+   ],
+   "mistakes": [
+    "Using degrees or making it linear in wraps"
+   ],
+   "followup": "Why do winches use a capstan drum?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-34",
+   "companies": [],
+   "diff": 2,
+   "sketch": "Draw the ladder FBD: weight, the person, wall reaction, floor normal and friction.",
+   "q": "A ladder leans against a smooth wall. As you climb higher, does it become more or less likely to slip?",
+   "answer": "**More likely.** With a smooth wall, only floor friction resists sliding. Take moments about the base: the wall reaction (which must be balanced by friction) grows with your height on the ladder. Friction needed = wall reaction; friction available = μN with N ≈ total weight (constant). So the higher you go, the closer you get to slipping.\n\nThat's why the 4:1 rule (base 1 unit out for every 4 up) exists and why a person footing the ladder helps.",
+   "look_for": [
+    "Moments about the base",
+    "Friction demand rises with height"
+   ],
+   "mistakes": [],
+   "followup": "How does the ladder angle change the answer?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-35",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 1,
+   "q": "Why are a car's front brakes bigger than the rear brakes?",
+   "answer": "**Weight transfer.** Braking decelerates the car, and the inertial force at the centre of gravity (above the ground) shifts load onto the front axle. Front tyres then have more grip and can take more braking force, so front brakes take ~60–70% or more of the work. Rear brakes are kept smaller so the rears don't lock first (unstable).\n\nTransfer ≈ m·a·h_cg / wheelbase.",
+   "look_for": [
+    "Moment from CG height",
+    "Rear lock-up stability"
+   ],
+   "mistakes": [],
+   "followup": "How does an EV's low battery-pack CG change this?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-36",
+   "companies": [],
+   "diff": 1,
+   "q": "A glass bottle of water is left in a freezer. Why might it shatter?",
+   "answer": "Water **expands ~9% when it freezes** (ice is less dense than water). Confined by the rigid glass, the expansion generates enormous pressure, and glass is weak in tension (hoop stress) so it cracks.\n\nEngineering relevance: water trapped in enclosures, connectors or hollow parts in freezing field conditions can crack housings. Drain paths matter.",
+   "look_for": [
+    "Ice expansion",
+    "Hoop stress in a brittle material"
+   ],
+   "mistakes": [],
+   "followup": "Why do pipes burst in winter, often away from the ice plug?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-37",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "Square tube or round tube, same outer width and wall thickness: which is better in bending? In torsion?",
+   "answer": "**Bending:** the **square tube** is stiffer (about 1.5–1.7× for thin walls) because more material sits far from the neutral axis, at the corners and flanges.\n\n**Torsion:** the round tube is more efficient per unit mass (uniform shear flow, no corners). Per kilogram, a round tube is typically better in torsion and the same in all bending directions.\n\nPick by load case: a square tube for one known bending direction and easy flat joints; a round one for torsion or loads from any direction.",
+   "look_for": [
+    "Separates bending from torsion",
+    "Mentions mass basis"
+   ],
+   "mistakes": [],
+   "followup": "Why are drive shafts round?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-38",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 3,
+   "q": "A closed round tube and the same tube with a thin slit cut along its length: how different is their torsional stiffness?",
+   "answer": "**Enormously: often hundreds of times.**\n\n- **Closed section:** shear flows around the full loop. J ≈ 4A²t/perimeter (Bredt), roughly 2πr³t for a thin tube.\n- **Open (slit) section:** acts like a curled thin strip. J ≈ (1/3)·perimeter·t³.\n\nRatio ≈ 3(r/t)². For r/t = 10, that's ~**300×**.\n\nWhy car bodies and chassis use closed box sections, and why a cut-out in a closed section destroys torsional stiffness.",
+   "look_for": [
+    "Open vs closed section",
+    "Scaling with (r/t)²"
+   ],
+   "mistakes": [
+    "Thinking a thin slit changes little"
+   ],
+   "followup": "How would you add torsional stiffness to a sheet-metal channel?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-39",
+   "companies": [],
+   "diff": 2,
+   "q": "A glass of water sits on a scale. You dip your finger into the water without touching the glass. Does the reading change?",
+   "answer": "**Yes, it goes up**, by the weight of water your finger displaces.\n\nThe water pushes up on your finger (buoyancy). By Newton's third law your finger pushes down on the water with the same force, which goes into the scale.",
+   "look_for": [
+    "Newton's third law with buoyancy"
+   ],
+   "mistakes": [
+    "'No, I'm not touching the glass'"
+   ],
+   "followup": "What if you hang a steel ball on a string into the water instead?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-40",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "Why are pins or a friction-grip joint preferred over bolts carrying shear by bearing on their shanks?",
+   "answer": "A bolt in a clearance hole doesn't touch the hole wall at first. Shear is carried by **friction** from the preload. If the joint slips, the bolt shank **bears and bends**, the joint can shift back and forth under cyclic load (fretting), and preload drops, so the bolt loosens (transverse vibration is the main cause of self-loosening).\n\nBetter: design joints so **friction from preload** carries shear with margin (F_shear < μ·n·F_preload), and use **dowel pins** or shoulder bolts for precise location and positive shear capacity.",
+   "look_for": [
+    "Friction-grip principle",
+    "Transverse slip causes loosening"
+   ],
+   "mistakes": [
+    "Assuming bolts are shear pins"
+   ],
+   "followup": "Why do bolts loosen under transverse vibration but not axial?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-41",
+   "companies": [
+    "bonsai",
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "Ball bearing or plain bushing: which survives repeated shock loads better, and why?",
+   "answer": "**The plain bushing.**\n\nA ball bearing carries load on tiny contact points. A shock can permanently dent the raceways (**brinelling**), causing noise and early fatigue. A plain bushing spreads load over a large area and tolerates impact, contamination and misalignment better.\n\nTrade-off: bushings have more friction and wear, and need lubrication or self-lubricating materials. Ag equipment pivots often use bushings for this reason.",
+   "look_for": [
+    "Brinelling",
+    "Contact area"
+   ],
+   "mistakes": [],
+   "followup": "Where on a field robot would you choose bushings?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-42",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "Coulomb friction says friction doesn't depend on contact area. So why do race cars and many robots use wide tyres?",
+   "answer": "Rubber isn't Coulomb. Its friction coefficient **drops as contact pressure rises** (load sensitivity). A wider tyre has lower contact pressure for the same load, so a higher effective μ and more grip.\n\nWider tyres also run cooler (more area to shed heat), and on soft ground they **sink less** (lower ground pressure), which matters more than μ for off-road traction.",
+   "look_for": [
+    "Rubber load sensitivity",
+    "Ground pressure on soft soil"
+   ],
+   "mistakes": [
+    "Quoting Coulomb and stopping"
+   ],
+   "followup": "What tyre would you pick for a robot on wet orchard soil?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-43",
+   "companies": [
+    "bonsai",
+    "tesla"
+   ],
+   "diff": 1,
+   "q": "Why does a DC or BLDC motor draw a huge current when it's stalled?",
+   "answer": "Current I = (V − back-EMF)/R. A spinning motor generates **back-EMF** proportional to speed, which opposes the supply. At stall, back-EMF is **zero**, so only the small winding resistance limits current: I = V/R. That's high torque, but also I²R heating that can burn the windings in seconds.\n\nDrivers use current limiting; robots detect stalls from current and speed telemetry.",
+   "look_for": [
+    "Back-EMF"
+   ],
+   "mistakes": [],
+   "followup": "How would telemetry show a jammed wheel on a field robot?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-44",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 1,
+   "q": "Why don't most EVs need a multi-speed gearbox like gas cars?",
+   "answer": "Electric motors make **high torque from zero rpm** and run efficiently over a very wide speed range (up to ~15,000–20,000 rpm). A single fixed reduction (around 9:1) covers both launch and top speed.\n\nEngines have a narrow useful rpm band and no torque at zero speed, so they need several gears and a clutch.\n\nTrade-off: some performance EVs use two speeds to improve top-speed efficiency or launch.",
+   "look_for": [
+    "Torque-speed curve shape"
+   ],
+   "mistakes": [],
+   "followup": "What limits motor top speed?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-45",
+   "companies": [],
+   "diff": 3,
+   "q": "You hold a spinning bicycle wheel by one end of its axle (the other end free). Why doesn't it fall?",
+   "answer": "Gravity makes a torque on the wheel (weight × distance from your hand). For a spinning wheel, torque changes the **direction** of its angular momentum, not its tilt: dL/dt = τ. Since τ is horizontal, L swings horizontally, so the wheel **precesses** in a circle instead of falling.\n\nPrecession rate Ω = τ/L = mgr/(Iω): the faster it spins, the slower it precesses.",
+   "look_for": [
+    "Angular momentum vector",
+    "τ = dL/dt"
+   ],
+   "mistakes": [],
+   "followup": "Why does a gyroscopic effect matter for a drone's spinning props?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-46",
+   "companies": [],
+   "diff": 3,
+   "q": "An empty soda can balances poorly on its bevelled edge, and so does a full one. Why does it balance well when about 1/3 full?",
+   "answer": "The combined **centre of gravity** of can + water is lowest at a particular fill level. Start empty: CG at the can's middle. Add water: the CG drops, since water sits low. Keep adding: eventually the water raises the CG again. The minimum happens when the **CG is exactly at the water surface**.\n\nA lower CG over the small contact point makes it stable enough to balance. Same reasoning for fuel tanks and partially loaded vehicles.",
+   "look_for": [
+    "CG minimum argument"
+   ],
+   "mistakes": [],
+   "followup": "How does a half-full sprayer tank affect a robot's tip-over risk on a slope?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-47",
+   "companies": [
+    "meta",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "For a passively cooled heat sink (no fan), should the fins run vertically or horizontally?",
+   "answer": "**Vertically.** Natural convection is driven by buoyancy: warm air rises. Vertical fins form **chimneys** that let heated air rise freely and draw cool air in at the bottom. Horizontal fins trap warm air under each fin.\n\nAlso: fins spaced too close choke the airflow (optimal spacing ~6–10 mm for natural convection), and a black anodised or painted finish adds radiation.",
+   "look_for": [
+    "Buoyancy-driven flow",
+    "Fin spacing"
+   ],
+   "mistakes": [],
+   "followup": "How does fin spacing change when you add a fan?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-48",
+   "companies": [
+    "bonsai",
+    "meta"
+   ],
+   "diff": 2,
+   "q": "A white and a black enclosure sit outside. Which runs hotter in the sun? Which cools better at night?",
+   "answer": "**In the sun: black runs hotter.** It absorbs more visible and near-IR sunlight (absorptivity ~0.9 vs ~0.2–0.3 for white).\n\n**At night: about the same.** Radiation from a box at ~20 °C is far-infrared, where most paints (white and black) have high emissivity (~0.9). Colour only matters much for sunlight.\n\nSo for outdoor robots: **white or light colours, or a sunshade**, cut solar heating without hurting night-time cooling. Bare shiny metal is worse at radiating heat away.",
+   "look_for": [
+    "Solar absorptivity vs IR emissivity"
+   ],
+   "mistakes": [
+    "Saying black is always better for cooling"
+   ],
+   "followup": "Why are some heat sinks anodised black?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-49",
+   "companies": [],
+   "diff": 1,
+   "q": "Why does banging the end of a hammer's handle on the floor tighten a loose head?",
+   "answer": "**Inertia.** The handle stops suddenly when it hits the floor, but the heavy head keeps moving downward, sliding further onto the handle's taper and wedging tight.\n\nSame principle as tapping a part to seat it, or why loose parts migrate under vibration.",
+   "look_for": [
+    "Inertia of the heavier part"
+   ],
+   "mistakes": [],
+   "followup": "How do inertial forces loosen poorly preloaded parts on a vibrating robot?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-50",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "A plate has a crack. Under the same tensile load, is a crack perpendicular to the load or parallel to it more dangerous?",
+   "answer": "**Perpendicular.** The load pulls the crack faces apart (Mode I opening), creating a high stress concentration at the tip that drives growth. A crack parallel to the load is barely opened and carries little stress concentration.\n\nInspection and design: orient welds, surface defects and machining marks so they're parallel to the main stress where possible.",
+   "look_for": [
+    "Mode I opening"
+   ],
+   "mistakes": [],
+   "followup": "Why do fatigue cracks on a shaft often start at 45° in torsion?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-51",
+   "companies": [
+    "bonsai",
+    "tesla"
+   ],
+   "diff": 3,
+   "q": "Driving over a speed bump, a car can feel smoother going faster than going slowly. How?",
+   "answer": "Vibration isolation depends on the **frequency ratio** r = excitation frequency / suspension natural frequency.\n\n- r near 1: **resonance**, the body bounces more than the input\n- r > √2: **isolation**, the body moves less than the input\n\nA bump at higher speed is a faster (higher-frequency) input, so it can land in the isolation region; at medium speed it may excite the body's ~1–1.5 Hz bounce mode.\n\nDesign lesson: soft mounts only isolate if the excitation is well above √2 × their natural frequency. Otherwise they make things worse.",
+   "look_for": [
+    "Transmissibility and √2",
+    "Resonance region"
+   ],
+   "mistakes": [
+    "Assuming slower is always gentler"
+   ],
+   "followup": "How would you pick isolator stiffness for a camera on a vehicle?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-52",
+   "companies": [
+    "bonsai",
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "Rubber isolation mounts are added under a vibrating pump, and the vibration gets worse. What happened?",
+   "answer": "The mounts put the system's **natural frequency close to the pump's running frequency**, so it's near **resonance** (frequency ratio r ≈ 1), amplifying motion instead of isolating it.\n\nIsolation only works for r > √2, ideally r ≥ 3. Fixes: softer mounts (lower f_n) or more mass on the mounts, or stiffer mounts if you need f_n well above the excitation. Add damping if you must pass through resonance during start-up.",
+   "look_for": [
+    "Resonance",
+    "r > √2 rule"
+   ],
+   "mistakes": [
+    "'Rubber always reduces vibration'"
+   ],
+   "followup": "How would you check the mount frequency before ordering mounts?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-53",
+   "companies": [
+    "meta"
+   ],
+   "diff": 2,
+   "q": "Why does tempered glass shatter into small cubes, and why is it stronger?",
+   "answer": "Tempering cools the surface quickly while the core is still hot. When the core then contracts, it pulls the surface into **compression** (and the core into tension).\n\n- **Stronger:** glass fails from surface flaws in tension. A crack must first overcome the built-in surface compression (often ~100 MPa), so it takes 4–5× the load.\n- **Shatters into cubes:** once a crack reaches the tensile core, the stored elastic energy releases all at once, fracturing the whole pane into small, blunt pieces (safer than shards).\n\nSame idea: shot peening, rolled threads, prestressed concrete.",
+   "look_for": [
+    "Residual compressive surface stress"
+   ],
+   "mistakes": [],
+   "followup": "Why can't you cut tempered glass after it's made?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-54",
+   "companies": [],
+   "diff": 1,
+   "q": "What's the tallest straw you could drink water through, even with perfect suction?",
+   "answer": "About **10 m**. Suction doesn't pull water. **Atmospheric pressure pushes** it up into the low-pressure straw. With a perfect vacuum, atmospheric pressure (~101 kPa) supports a water column of p/(ρg) ≈ 101,000/(1000 × 9.81) ≈ **10.3 m**.\n\nIn practice less, since water starts to boil (cavitate) at low pressure. Same limit applies to suction pumps and siphons.",
+   "look_for": [
+    "Atmosphere pushes"
+   ],
+   "mistakes": [
+    "'Depends on how hard you suck'"
+   ],
+   "followup": "How do you pump water out of a 50 m deep well then? (A submersible pump that pushes.)",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-55",
+   "companies": [],
+   "diff": 1,
+   "q": "Three containers: a narrow tube, a wide bucket and a cone, all filled with water to the same height. Which has the highest pressure at the bottom?",
+   "answer": "**All the same.** Hydrostatic pressure depends only on depth: p = ρgh. The shape and total volume don't matter (the hydrostatic paradox).\n\nThe force on the base differs (p × base area), and the extra water in a wide container is carried by the sloping walls.",
+   "look_for": [
+    "p = ρgh"
+   ],
+   "mistakes": [
+    "Picking the biggest container"
+   ],
+   "followup": "Why is a dam thicker at the bottom?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-56",
+   "companies": [],
+   "diff": 1,
+   "q": "A tug-of-war rope tied to a tree, with you pulling at 500 N. Now your friend replaces the tree and holds the rope with 500 N. Is the rope tension different?",
+   "answer": "**No. 500 N in both cases.** Tension is the same along an ideal rope, and the tree just provides the reaction force your friend now provides. The rope tension isn't the sum of both pulls (that's the classic trap: it's not 1,000 N).",
+   "look_for": [
+    "Action-reaction"
+   ],
+   "mistakes": [
+    "Adding the two pulls"
+   ],
+   "followup": "How does that apply to a load cell between two actuators pushing on each other?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-57",
+   "companies": [],
+   "diff": 1,
+   "q": "You cut a coil spring in half. What happens to the stiffness of each half?",
+   "answer": "**It doubles.** A coil spring is many coils in series; each coil contributes some deflection. Half the coils means half the deflection under the same force, so twice the stiffness (k ∝ 1/n).\n\nThe stress in the wire at a given force doesn't change, but each half reaches solid height with half the travel.",
+   "look_for": [
+    "Series coils"
+   ],
+   "mistakes": [
+    "Saying it halves"
+   ],
+   "followup": "Two of these halves in parallel: stiffness? (4× the original.)",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-58",
+   "companies": [
+    "tesla",
+    "meta"
+   ],
+   "diff": 2,
+   "q": "The same mass is dropped onto a stiff spring and a soft spring. Which sees the higher peak force? What does that mean for drop and crash design?",
+   "answer": "Same energy U = mgh is absorbed. Spring energy U = F²/(2k), so **F_peak = √(2kU)**. The **stiff spring sees the higher force** (and the soft one deflects further).\n\nDesign lesson: to survive impact, **add compliance** and travel: crumple zones, bumpers, elastomer corners on a device, padding. Then the same energy is absorbed at lower force over a longer distance.",
+   "look_for": [
+    "Energy method",
+    "F ∝ √k"
+   ],
+   "mistakes": [
+    "'Stiffer is stronger, so better'"
+   ],
+   "followup": "Why do phone cases use soft corners?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-59",
+   "companies": [],
+   "diff": 1,
+   "q": "You tap a wine glass while filling it with water. Does the pitch go up or down?",
+   "answer": "**Down.** The ringing is the glass wall vibrating. Water moves with the wall and **adds mass**, lowering the natural frequency f ∝ √(k/m).\n\nSame as adding mass to a bracket lowers its resonance.",
+   "look_for": [
+    "Added mass lowers frequency"
+   ],
+   "mistakes": [
+    "Thinking it's the air column (that's blowing over a bottle, which goes up)"
+   ],
+   "followup": "Why does blowing over a bottle go the opposite way?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-60",
+   "companies": [],
+   "diff": 1,
+   "q": "A guitar string's tension is doubled. What happens to its pitch?",
+   "answer": "Frequency f = (1/2L)√(T/μ). Doubling tension raises frequency by **√2 ≈ 1.41×** (about half an octave). To go up a full octave (2×) you'd need 4× the tension, or half the length.",
+   "look_for": [
+    "√T dependence"
+   ],
+   "mistakes": [
+    "Saying 2×"
+   ],
+   "followup": "How can you use a natural-frequency measurement to check bolt or cable tension?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-61",
+   "companies": [],
+   "diff": 1,
+   "q": "A bullet is fired horizontally and another is dropped from the same height at the same instant. Which hits the ground first?",
+   "answer": "**Same time** (ignoring air resistance and Earth's curvature). Horizontal and vertical motions are independent; both start with zero vertical velocity and fall under the same g.",
+   "look_for": [
+    "Independent components"
+   ],
+   "mistakes": [],
+   "followup": "How far does a part fly off a conveyor moving at 1 m/s from 1 m up?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-62",
+   "companies": [
+    "zipline"
+   ],
+   "diff": 1,
+   "q": "You fill a balloon with helium at sea level and let it rise. What happens to it?",
+   "answer": "It **expands** as outside pressure drops with altitude, and eventually **bursts** when the rubber reaches its limit (weather balloons do this around 30 km). Temperature also drops, but the pressure drop dominates.\n\nEngineering link: sealed parts on aircraft or drones see the same expansion. That's why sealed enclosures use pressure vents.",
+   "look_for": [
+    "Pressure vs altitude"
+   ],
+   "mistakes": [],
+   "followup": "Would a rigid sealed box on a drone see a big pressure difference at 120 m altitude? (No: only ~1.5 kPa.)",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-63",
+   "companies": [],
+   "diff": 2,
+   "q": "Why does a cold drink can 'sweat' on a humid day, and why does that matter for electronics enclosures?",
+   "answer": "Air holds less water vapour when colder. When humid air touches a surface below its **dew point**, vapour condenses into droplets.\n\nFor enclosures: a box that breathes humid air and then cools (night, or after a wash) can drop below the dew point inside, and water condenses on boards and connectors, even if no liquid water ever got in. Fixes: desiccant, ePTFE vents, conformal coating, keeping electronics slightly warm.",
+   "look_for": [
+    "Dew point"
+   ],
+   "mistakes": [],
+   "followup": "How would you test for condensation risk?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-64",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "Why do long steel rail lines and bridges need expansion gaps or joints?",
+   "answer": "A 1 km steel bridge (α ≈ 12×10⁻⁶ /°C) over a 60 °C seasonal swing changes length by 1000 × 12×10⁻⁶ × 60 = **0.72 m**. If it can't move, thermal stress = EαΔT ≈ 200,000 × 12×10⁻⁶ × 60 ≈ **144 MPa**, enough to buckle rails (sun kinks) or crack supports.\n\nModern continuous welded rail is pre-tensioned when laid so that it stays under acceptable stress across the temperature range.",
+   "look_for": [
+    "Numbers for both free growth and constrained stress"
+   ],
+   "mistakes": [],
+   "followup": "How do you handle thermal growth in a long shaft? (A floating bearing.)",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-65",
+   "companies": [
+    "meta"
+   ],
+   "diff": 1,
+   "q": "Why does folding a sheet of paper into a corrugated (zigzag) shape let it support a much larger load as a bridge?",
+   "answer": "Folding moves material **away from the neutral axis**, raising the second moment of area I dramatically (I ∝ depth³), while using the same paper. A flat sheet 0.1 mm thick has tiny I; corrugated to 10 mm deep, I is thousands of times larger.\n\nSame idea: corrugated cardboard, ribs on plastic parts, beads stamped into sheet metal panels.",
+   "look_for": [
+    "I and depth"
+   ],
+   "mistakes": [],
+   "followup": "How do ribs stiffen a thin moulded part?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-66",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 1,
+   "q": "Why are aircraft windows and many machined cut-outs round, or with large corner radii?",
+   "answer": "**Stress concentration.** A sharp corner concentrates stress (K_t very high), and under repeated pressurisation cycles, fatigue cracks start there. The de Havilland Comet airliner crashes in the 1950s were traced to fatigue cracking at corners of cut-outs. Rounded corners spread the stress, lowering K_t to ~2–3.",
+   "look_for": [
+    "K_t and fatigue"
+   ],
+   "mistakes": [],
+   "followup": "What corner radius would you put on a pocket in a fixture plate?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-67",
+   "companies": [],
+   "diff": 3,
+   "q": "Why does a dry spaghetti stick, bent until it breaks, almost always snap into three or more pieces, not two?",
+   "answer": "When the first break happens, the stored bending energy is suddenly released. The fragments' curvature 'snaps back', sending **flexural waves** along each piece that **momentarily increase local curvature** beyond the original value, causing secondary breaks.\n\n(Feynman puzzled over this; it was explained in 2005.) Engineering link: sudden release of stored elastic energy can cause secondary failures, which is why preloaded or energy-storing parts need careful failure analysis.",
+   "look_for": [
+    "Energy release and waves"
+   ],
+   "mistakes": [],
+   "followup": "How could you make it break into just two? (Twist it first, then bend.)",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-68",
+   "companies": [
+    "bonsai",
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "Why do bolts loosen under transverse (side-to-side) vibration but rarely under purely axial vibration?",
+   "answer": "Under transverse slip, the thread and head contact surfaces slide sideways. Once they're sliding, friction offers **no resistance in the rotational direction**, so the small loosening torque from the thread helix turns the nut back a little each cycle (the Junker test shows this).\n\nAxial vibration doesn't cause interface slip if preload is high enough.\n\nFixes: enough preload so joints don't slip, longer bolts (more elastic stretch), dowel pins to carry shear, prevailing-torque nuts, thread locker, wedge-locking washers.",
+   "look_for": [
+    "Slip removes friction resistance",
+    "Junker test"
+   ],
+   "mistakes": [
+    "'Vibration unscrews it' without mechanism"
+   ],
+   "followup": "Which locking method would you trust on a field robot's wheel hub?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-69",
+   "companies": [
+    "meta",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "An injection-moulded part comes out warped even though the mould is perfectly flat. Why?",
+   "answer": "**Differential shrinkage.** Plastic shrinks as it cools (1–2% for semi-crystalline resins like PA, ~0.5% for amorphous like PC). If one side cools faster, or walls differ in thickness, or glass fibres align in one direction, the part shrinks unevenly and bows.\n\nFixes: uniform walls, balanced cooling, moving the gate, ribs to resist bowing, changing fibre orientation, or a resin with lower and more isotropic shrinkage.",
+   "look_for": [
+    "Uneven shrinkage causes",
+    "Fibre orientation"
+   ],
+   "mistakes": [],
+   "followup": "Why do glass-filled parts warp more?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-70",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "Two identical gears run in the same gearbox: one at the oil level dipped in oil, one above. Which runs more efficiently, and which lasts longer?",
+   "answer": "The **dipped** gear churns oil, losing more power (churning and windage losses grow with speed and immersion depth). The **upper** gear is more efficient, but it depends on oil splash for lubrication and cooling. Too little, and it wears or scuffs.\n\nDesign trade-off: lower the oil level or add baffles for efficiency, but guarantee lubrication with jets, channels or catch trays.",
+   "look_for": [
+    "Churning vs lubrication trade-off"
+   ],
+   "mistakes": [],
+   "followup": "How would you measure churning loss?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-71",
+   "companies": [
+    "meta"
+   ],
+   "diff": 2,
+   "q": "A plastic snap fit works perfectly at room temperature, but breaks when assembled on a cold winter morning outdoors. Why?",
+   "answer": "Plastics become **stiffer and more brittle when cold**: the allowable strain drops and impact toughness falls (some materials go through a ductile-to-brittle transition). The same deflection now creates more stress and exceeds the reduced strain limit.\n\nFixes: design to cold-temperature strain limits, tougher resins (PC, impact-modified grades), lower snap strain, or assemble indoors.",
+   "look_for": [
+    "Temperature dependence of plastics"
+   ],
+   "mistakes": [],
+   "followup": "What does the reverse problem look like on a hot day?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-72",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "A shaft breaks with a flat fracture surface showing 'beach marks' and a small rough zone. What happened?",
+   "answer": "**Fatigue failure.**\n\n- **Beach marks:** the crack grew in stages over many cycles (each mark ≈ a change in load or a stop-start).\n- The marks curve away from the **origin**, usually at a stress concentration (keyway, shoulder, surface defect).\n- The small rough zone is the **final fast fracture** once the remaining section couldn't carry the load. A small final zone means low nominal stress; a large one means high stress.\n\nNext steps: find the origin, check the K_t, surface finish and load history.",
+   "look_for": [
+    "Reading a fracture surface",
+    "Size of final zone vs stress"
+   ],
+   "mistakes": [
+    "Calling it an overload"
+   ],
+   "followup": "What does a ductile overload fracture look like instead?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-73",
+   "companies": [
+    "bonsai",
+    "zipline"
+   ],
+   "diff": 1,
+   "q": "A sealed box with an O-ring passes a leak test at room temperature, but leaks at −30 °C. Why?",
+   "answer": "Elastomers **stiffen and shrink** in the cold. Below their glass transition (e.g., ~−35 °C for standard nitrile, ~−55 °C for silicone), they lose resilience: the O-ring no longer springs back to fill gaps, and its thermal contraction reduces squeeze. Compression set adds to it over time.\n\nFixes: low-temperature compounds (silicone, low-temp FKM), more squeeze, test across the full temperature range.",
+   "look_for": [
+    "Elastomer Tg and contraction"
+   ],
+   "mistakes": [],
+   "followup": "What famous disaster involved a cold O-ring? (Challenger, 1986.)",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-74",
+   "companies": [
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "Why does a long cantilevered sensor mast on a robot shake much more than a short one, even though the vibration input is the same?",
+   "answer": "Two effects:\n- **Lower natural frequency:** stiffness ∝ 1/L³, so f_n drops fast with length and moves closer to the vehicle's vibration frequencies (resonance).\n- **Lever arm:** even below resonance, tip motion grows with length for the same base rotation.\n\nFixes: shorten, use a stiffer section (tube), add a diagonal brace (turns it into a truss), or move heavy mass lower.",
+   "look_for": [
+    "L³ and resonance"
+   ],
+   "mistakes": [],
+   "followup": "How much does a brace from the mast's mid-point to the chassis help?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-75",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "An aluminium and a steel part are bolted together with a steel bolt. What happens to the bolt preload when the assembly heats up?",
+   "answer": "The clamped **aluminium grows more** than the steel bolt (23 vs 12 ×10⁻⁶ /°C), so the bolt gets **stretched further: preload rises** when hot. On cooling it returns; if the aluminium yields or creeps at the higher clamp stress, preload drops on cooling and the joint can loosen over cycles.\n\nSolutions: longer bolts with more stretch (less sensitive), washers to spread bearing stress on aluminium, check bearing stress under the head at max temperature.",
+   "look_for": [
+    "CTE mismatch changes preload",
+    "Creep of aluminium"
+   ],
+   "mistakes": [],
+   "followup": "What if the bolt were titanium and the part aluminium?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-76",
+   "companies": [
+    "zipline",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "A quadcopter flies fine fully charged, but struggles to hover near the end of the battery. Why?",
+   "answer": "Battery **voltage sags** as it discharges (and under high current). Motor speed ∝ voltage (via kV), and thrust ∝ speed², so the same throttle gives less thrust. The controller raises throttle to compensate, current rises, voltage sags more, until there's no headroom left.\n\nDesign implications: size propulsion for end-of-discharge voltage, keep a reserve, and log voltage under load to detect weak packs.",
+   "look_for": [
+    "Voltage sag and thrust ∝ rpm²"
+   ],
+   "mistakes": [],
+   "followup": "How does cold weather make it worse?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-77",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 1,
+   "q": "Why are gear teeth case-hardened instead of through-hardened?",
+   "answer": "Gears need two different properties:\n- **Hard surface** (~60 HRC) to resist contact fatigue (pitting) and wear\n- **Tough core** to resist bending fatigue and shock at the tooth root without cracking\n\nThrough-hardening makes the whole tooth brittle. Case hardening (carburising) gives a hard skin plus compressive residual stress at the surface (better fatigue), over a tough core.",
+   "look_for": [
+    "Surface vs core needs"
+   ],
+   "mistakes": [],
+   "followup": "What's the residual stress benefit of carburising?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-78",
+   "companies": [
+    "meta",
+    "bonsai"
+   ],
+   "diff": 1,
+   "q": "Why does a metal part painted black sometimes run cooler than the same part left bare and shiny?",
+   "answer": "**Emissivity.** Shiny bare aluminium has emissivity ~0.05–0.1, so it barely radiates. Black paint or anodising has ~0.85–0.9. For a passively cooled part, radiation can be a big share of heat loss (comparable to natural convection at ~10 W/m²K), so painting it can cut temperatures noticeably, if it's not in the sun.",
+   "look_for": [
+    "Emissivity vs colour in IR"
+   ],
+   "mistakes": [],
+   "followup": "When would painting it black make it hotter? (In direct sun.)",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-79",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "Two holes are drilled for dowel pins in a fixture: one round, one a diamond (or slotted). Why not two round holes?",
+   "answer": "Two round pins in two tight holes **over-constrain** the part in the direction joining them: any small error in hole spacing (between the fixture and the part) means the part won't fit or gets forced.\n\nThe **round pin** locates X and Y; the **diamond pin** only controls rotation about the first pin, with relief in the direction along the pin-to-pin line. Exact constraint: each degree of freedom fixed once.",
+   "look_for": [
+    "Over-constraint",
+    "Pin plus diamond pin"
+   ],
+   "mistakes": [],
+   "followup": "How would you locate a large casting that varies part to part?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-80",
+   "companies": [
+    "bonsai",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "A field robot's aluminium bracket keeps cracking at the same spot after a few months, but your static FEA says stresses are well below yield. What's going on?",
+   "answer": "**Fatigue**, not static overload. Static FEA under the nominal load misses that:\n- The bracket sees **millions of vibration cycles** (often amplified near resonance)\n- **Aluminium has no endurance limit**, so even modest stress amplitudes cause failure eventually\n- The crack site is likely a **stress concentration** (sharp corner, hole, weld) the coarse model underestimated\n\nNext steps: measure vibration on the vehicle (accelerometer), run a modal and fatigue analysis with real load spectra, add fillets or move the joint, raise the natural frequency, and inspect the fracture for beach marks.",
+   "look_for": [
+    "Vibration and fatigue",
+    "Aluminium has no endurance limit",
+    "Data from the field"
+   ],
+   "mistakes": [
+    "Making it thicker without understanding the cause"
+   ],
+   "followup": "How would you collect real vibration data on the robot?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-81",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "sketch": "Draw the clevis, the pin through three plates, and the two shear planes.",
+   "q": "A clevis holds a tab with one bolt through it, and the tab pulls with force F. How would you work out what diameter the bolt needs?",
+   "answer": "**Find every way it can fail, then size for the worst.**\n\n- **Shear:** the bolt crosses **two shear planes** (double shear), so τ = F / (2 · πd²/4). Set τ ≤ allowable shear (≈ 0.5–0.6 × yield) ÷ safety factor, and solve for d.\n- **Bearing:** the bolt crushes the hole edge. σ_b = F / (d · t) for the tab, and F/2 / (d · t_clevis) for each clevis leg. A thin tab often sets d here, not shear.\n- **Bending of the pin:** if there's a gap between the tab and the legs, the pin bends like a short beam. A loose fit makes it worse.\n- **Tear-out and net tension** in the tab: keep edge distance ≥ ~1.5–2d.\n\nThen pick the next standard size up, and check fatigue if the load cycles.",
+   "look_for": [
+    "Says double shear, not single",
+    "Checks bearing and tear-out, not just shear",
+    "Names a safety factor"
+   ],
+   "mistakes": [
+    "Using single shear area",
+    "Stopping at bolt shear"
+   ],
+   "followup": "The tab is aluminium and the bolt is steel. Which check now probably governs?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-82",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "You pull a steel tape measure straight out horizontally from its case. Roughly how far does it go before it buckles, and how does it fail?",
+   "answer": "**Usually somewhere around 1–3 m** for a normal 25 mm tape; the exact number matters less than the reasoning.\n\n- The blade is a **curved thin shell**. The curve gives it a big second moment of area, so it acts like a beam.\n- It's a **cantilever under its own weight**: the root moment grows with **L²**, so there's a length where it can't take it.\n- **Failure mode: local buckling.** The curved section suddenly **flattens** (snap-through) at a point near the root, and the blade folds there. It doesn't yield first.\n- Tip it so the curve is **upside down** (concave down) and it folds much sooner, because the edges are now in compression.\n\nThat's why wider, more curved tapes have a longer 'standout'.",
+   "look_for": [
+    "Cross-section curvature gives stiffness",
+    "Self-weight moment ∝ L²",
+    "Local buckling / flattening as failure mode"
+   ],
+   "mistakes": [
+    "Saying it yields",
+    "Giving a number with no reasoning"
+   ],
+   "followup": "Why does turning it on its side make it fold almost immediately?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-83",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "sketch": "Draw two overlapping plates, one bolt, and the force pulling them apart sideways.",
+   "q": "Two plates are bolted together and pulled apart sideways (in the plane of the plates). What should carry the load, and how does it fail if it goes wrong?",
+   "answer": "**Ideally friction carries it, not the bolt shank.**\n\n- Preload squeezes the plates: friction capacity ≈ **μ · F_preload · n_interfaces**. Below that, nothing slips and the bolt only sees tension.\n- **If it slips**, the plates bear on the bolt: now it's **shear** in the bolt (τ = F/A) and **bearing** on the hole.\n- **Typical failures:** bolt shear, hole elongation/bearing, plate tear-out near the edge, or, the sneaky one, **loss of preload from slip and vibration**, then fretting and fatigue.\n- **Fixes:** more preload (bigger or higher grade bolt, controlled torque), higher-friction surfaces, more bolts, dowel pins or shoulder bolts to take shear, larger edge distance.",
+   "look_for": [
+    "Friction grip from preload first",
+    "Then shear + bearing",
+    "Mentions loosening under transverse slip"
+   ],
+   "mistakes": [
+    "Only computing bolt shear"
+   ],
+   "followup": "How would you measure whether the joint ever slips in service?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-84",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "Rough first-order: how much torque does a rear-wheel-drive car need at the wheels to accelerate at 0.3 g?",
+   "answer": "**T = F · r, with F = m·a + rolling + grade + drag.**\n\n- Say m = 1800 kg, a = 0.3 g ≈ 3 m/s² → F ≈ **5.4 kN**.\n- Rolling resistance ≈ 0.01 · m · g ≈ 180 N (small); drag is small at low speed.\n- Wheel radius ≈ 0.33 m → **T ≈ 1.8 kN·m total**, ~0.9 kN·m per rear wheel.\n- Sanity check: the **traction limit** is μ · N_rear. With ~50% weight on the rear and μ ≈ 1, that's about 9 kN; you're fine.\n\nThe motor torque is this divided by the gear ratio (e.g. 9:1 → ~200 N·m at the motor).",
+   "look_for": [
+    "F = ma + resistances",
+    "Wheel radius",
+    "Traction limit check"
+   ],
+   "mistakes": [
+    "Forgetting the gear ratio for motor torque"
+   ],
+   "followup": "Under hard acceleration, does weight shift help or hurt a RWD car?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-85",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 1,
+   "sketch": "Sketch stress vs strain for steel, aluminium and a rubber band on the same axes.",
+   "q": "Sketch the stress–strain curve for mild steel. Now sketch aluminium on the same axes. What's different?",
+   "answer": "**Mild steel:** straight line (E ≈ 200 GPa), then a distinct **yield point** with a small drop and a flat plateau, then strain hardening up to **UTS**, then necking down to fracture.\n\n**Aluminium:** a **shallower** line (E ≈ 70 GPa, a third of steel), **no sharp yield point**, so you use the **0.2% offset** to define yield. Usually lower UTS and less elongation than mild steel.\n\nPoints to name: **E is the slope**, yield, UTS, necking, fracture, the area under the curve is **toughness**, and unloading follows the elastic slope (permanent set).",
+   "look_for": [
+    "Yield plateau for mild steel",
+    "0.2% offset for aluminium",
+    "Slope = E, area = toughness"
+   ],
+   "mistakes": [
+    "Drawing the same slope for both"
+   ],
+   "followup": "Where on the curve is a spring designed to live? A crumple zone?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-86",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "Steel and aluminium rods of the same size are joined end to end and loaded in tension. Which has more stress? Which stretches more? Now they're side by side, sharing the load. Same questions.",
+   "answer": "**End to end (series):** same force, same area, so **same stress**. Aluminium stretches **~3× more** (E is 1/3).\n\n**Side by side (parallel):** they must stretch **the same amount**, so same strain. Stress = E·ε, so **steel carries ~3× the stress and ~3/4 of the load**. The stiffer part grabs the load.\n\nThis is the key idea in composite parts, bolted joints and reinforced concrete: **load goes where the stiffness is**.",
+   "look_for": [
+    "Series = same force; parallel = same strain",
+    "Stiffer part takes more load"
+   ],
+   "mistakes": [
+    "Assuming equal load sharing in parallel"
+   ],
+   "followup": "Now heat the side-by-side pair. Which one ends up in tension?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-87",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 1,
+   "q": "You're stuck on a road with a flat, and you've lost all the lug nuts on that wheel. How do you get home?",
+   "answer": "**Borrow from the others.** Take **one lug nut from each of the other three wheels** and put three on the flat-side wheel after swapping the spare.\n\nEvery wheel now has one fewer nut but enough to clamp, so you can drive slowly to a shop. Tighten in a **star pattern**.\n\nWhy they ask: it tests whether you think about **load sharing and margin** (wheels are over-designed for clamping) rather than an elaborate fix.",
+   "look_for": [
+    "Redistributes fasteners",
+    "Mentions star pattern / driving gently"
+   ],
+   "mistakes": [
+    "Overcomplicating it"
+   ],
+   "followup": "Why is a star tightening pattern used?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-88",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 1,
+   "q": "An ice cube floats in a glass filled to the brim with water. When it melts, does the glass overflow?",
+   "answer": "**No. The level stays the same.**\n\nThe floating ice displaces **its own weight** of water. When it melts it becomes exactly that much water, which fills exactly the volume it was displacing.\n\nTwist: if the ice has a **stone frozen inside**, the level **drops** when it melts, because the stone was displacing extra water while floating, but sinks and only displaces its own volume. Same idea as throwing a rock out of a boat.",
+   "look_for": [
+    "Archimedes: displaced weight = ice weight"
+   ],
+   "mistakes": [
+    "Saying it overflows because ice has more volume"
+   ],
+   "followup": "What if the ice cube had an air bubble inside?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-89",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 2,
+   "sketch": "Draw an I-beam and a rectangle of the same area; shade where the material sits.",
+   "q": "Why is an I-beam shaped the way it is? When is it a bad choice?",
+   "answer": "**Bending stress is highest at the top and bottom**, so put the material there. The flanges carry most of the bending (I grows with distance²), and the thin **web holds the flanges apart and carries shear**.\n\n**Bad choice when:**\n- **Torsion:** an open section twists very easily (see the slit-tube puzzle). Use a closed box or tube.\n- **Bending about the weak axis:** it's floppy sideways.\n- **Long unbraced spans:** it can **lateral-torsional buckle**, twisting sideways under load.\n- **Thin flanges in compression** can buckle locally.",
+   "look_for": [
+    "Material far from the neutral axis",
+    "Web carries shear",
+    "Weak in torsion"
+   ],
+   "mistakes": [
+    "Saying it's 'just stronger'"
+   ],
+   "followup": "Why are bicycle frames tubes rather than I-sections?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-90",
+   "companies": [
+    "tesla",
+    "meta"
+   ],
+   "diff": 2,
+   "q": "A long thin rod and a short thick rod of the same material are pushed on the ends. Which fails first, and how does each fail?",
+   "answer": "**The long thin one buckles; the short thick one crushes (yields).**\n\n- Euler buckling: P_cr = π²EI / (KL)². It falls with **L²** and depends on **stiffness (E)**, not strength.\n- Short, stocky columns hit **yield** (σ = P/A) before buckling.\n- The transition depends on **slenderness** L/r. Using a stronger alloy does **nothing** for a slender column, since E barely changes between steels.\n\nPractical: buckling is sudden and depends on end conditions (pinned vs fixed changes K from 1 to 0.5, a 4× change).",
+   "look_for": [
+    "Buckling ∝ 1/L², depends on E not yield",
+    "Slenderness ratio",
+    "End conditions"
+   ],
+   "mistakes": [
+    "Choosing high-strength steel to fix buckling"
+   ],
+   "followup": "How would you stiffen a robot's long linkage against buckling without much mass?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-91",
+   "companies": [
+    "bonsai",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "Two identical shafts, one with a sharp shoulder fillet and one with a generous radius. Both pass a static test. Which fails in the field, and why?",
+   "answer": "**The sharp shoulder, in fatigue.**\n\n- A sharp corner has a **stress concentration** Kt that can be 2–3×. Static ductile parts yield locally and redistribute, so the static test passes.\n- Under **cyclic loading**, the peak local stress drives **crack initiation**, and Kt (really Kf) cuts fatigue life dramatically.\n- **Fixes:** larger fillet radius, undercut/relief groove, shot peening, rolling the fillet, better surface finish.\n\nLesson for validation: a static test **doesn't prove** fatigue life.",
+   "look_for": [
+    "Kt matters for fatigue, not static ductile",
+    "Fixes: radius, peening"
+   ],
+   "mistakes": [
+    "Saying the static test proves it's fine"
+   ],
+   "followup": "What test would you design to catch this before shipping?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-92",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "You have a thin-walled can of soda. Where's the stress higher: around the circumference (hoop) or along the length?",
+   "answer": "**Hoop stress is twice the axial stress.**\n\n- Hoop: σ_h = p·r/t. Axial: σ_a = p·r/(2t).\n- Cut the can lengthwise: pressure pushes on area 2rL, resisted by two walls of area tL. Cut it across: pressure on πr², resisted by 2πr·t. The ratio is 2.\n- That's why an overpressured sausage or pipe **splits lengthwise**, and welded pressure vessels care most about the longitudinal seam.",
+   "look_for": [
+    "σ_h = pr/t, σ_a = pr/2t",
+    "Splits lengthwise"
+   ],
+   "mistakes": [
+    "Saying they're equal"
+   ],
+   "followup": "For a sphere of the same radius and wall, what's the stress?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-93",
+   "companies": [
+    "bonsai",
+    "tesla"
+   ],
+   "diff": 1,
+   "q": "A bolt is torqued to spec, but half of it is going into friction. Roughly where does the wrench torque go?",
+   "answer": "**Only about 10–15% stretches the bolt.**\n\n- ~**50%** fights friction **under the head or nut**.\n- ~**35–40%** fights **thread friction**.\n- ~**10–15%** actually creates **preload**.\n\nSo small friction changes (oil, plating, dirty threads) change preload a lot for the same torque. Simple relation: **T = K · F · d** with K ≈ 0.2 dry, ~0.15 lubed. That's why critical joints use torque-angle, stretch measurement or direct tension indicators.",
+   "look_for": [
+    "Most torque lost to friction",
+    "T = KFd",
+    "Lubrication changes preload"
+   ],
+   "mistakes": [
+    "Assuming torque ∝ preload exactly regardless of lube"
+   ],
+   "followup": "You switch to lubricated bolts but keep the same torque spec. What could go wrong?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-94",
+   "companies": [
+    "bonsai",
+    "zipline"
+   ],
+   "diff": 1,
+   "q": "Same steel, same section: a beam with fixed ends vs a simply supported beam, centre load. How much stiffer is the fixed one?",
+   "answer": "**4× stiffer** (centre deflection PL³/192EI vs PL³/48EI) and the peak moment halves (PL/8 vs PL/4).\n\nBut 'fixed' is an idealisation: real bolted ends are **partly fixed**. In practice you land somewhere in between, and assuming perfectly rigid ends is a common way FEA overpredicts stiffness. Always ask how stiff the support really is.",
+   "look_for": [
+    "4× stiffer",
+    "Real joints are partially fixed"
+   ],
+   "mistakes": [
+    "Trusting perfectly fixed BCs"
+   ],
+   "followup": "How would you measure how 'fixed' a real bolted end is?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-95",
+   "companies": [
+    "tesla",
+    "meta"
+   ],
+   "diff": 2,
+   "q": "You drop a phone. Which lands softer: falling on carpet or on concrete, and what physical quantity actually decides damage?",
+   "answer": "**Carpet**, because it **stretches the stopping time and distance**.\n\n- The momentum change (impulse) is the same either way: m·v. **Peak force ≈ m·v / Δt**, or using energy, F ≈ m·g·h / stopping distance.\n- Concrete stops it in a fraction of a millimetre; carpet in several millimetres, so peak deceleration (g's) drops by 10× or more.\n- So design cares about **peak acceleration / g-load** and where the impact lands (corners concentrate it). Cases add stopping distance; cover glass cares about **which point hits first**.",
+   "look_for": [
+    "Same impulse, longer Δt",
+    "Peak g-load decides damage"
+   ],
+   "mistakes": [
+    "Saying 'carpet absorbs energy' without the time/distance reasoning"
+   ],
+   "followup": "Why do phones usually crack when they land on a corner?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-96",
+   "companies": [
+    "bonsai",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "A spinning motor shaft is supported by two bearings. You heat the shaft much more than the housing. What can go wrong?",
+   "answer": "**The shaft grows in length and diameter more than the housing.**\n\n- If **both bearings are axially fixed**, the shaft expansion has nowhere to go: big **axial preload** on the bearings, more heat, then failure. Standard fix: **one locating bearing, one floating** bearing.\n- Diameter growth reduces internal clearance in the bearing, raising friction and heat, and it can **run away thermally**.\n- Seen in motors, gearboxes and spindles.",
+   "look_for": [
+    "Fixed-float bearing arrangement",
+    "Clearance loss → thermal runaway"
+   ],
+   "mistakes": [
+    "Ignoring axial expansion"
+   ],
+   "followup": "Which bearing would you make the locating one in a motor with a gear on one end?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-97",
+   "companies": [
+    "zipline",
+    "tesla"
+   ],
+   "diff": 1,
+   "q": "A propeller (or wheel) is slightly unbalanced. If you double its speed, what happens to the shaking force?",
+   "answer": "**It goes up 4×**. Unbalance force F = m·e·ω²: it grows with the **square of speed**.\n\nThat's why something smooth at low speed can shake a robot or drone apart at high speed, and why props and rotors get balanced. Watch for **resonance** too: if the running speed crosses the structure's natural frequency, the response spikes far beyond 4×.",
+   "look_for": [
+    "F ∝ ω²",
+    "Resonance caution"
+   ],
+   "mistakes": [
+    "Linear with speed"
+   ],
+   "followup": "How would you find the natural frequency of a drone arm quickly?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-98",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "A steel shaft with a tight press-fit aluminium hub. You put it in a freezer. Does the fit get tighter or looser?",
+   "answer": "**Tighter in the freezer, looser when hot.**\n\n- Aluminium's α (~23×10⁻⁶/K) is about **2× steel's** (~12×10⁻⁶/K).\n- Cooling: the aluminium **bore shrinks more** than the steel shaft, so interference **increases**.\n- Heating: the bore **grows more** than the shaft, so interference drops and the hub can **slip or spin**.\n\nSo the case to check is the **hot** end of the operating range. Also handy for assembly: heat the hub (or chill the shaft) to slide it on without a press.\n\nTrap: answering by gut feel. Always run the expansion of each part.",
+   "look_for": [
+    "Compares α of each part",
+    "Hot is the risky case"
+   ],
+   "mistakes": [
+    "Guessing without comparing α"
+   ],
+   "followup": "How do you install a press fit without a press?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-99",
+   "companies": [
+    "tesla",
+    "meta"
+   ],
+   "diff": 2,
+   "q": "Two identical thin plastic plates: one is flat, one has a few shallow ribs moulded in. Which is stiffer, and is there any downside to ribs?",
+   "answer": "**The ribbed plate, by a lot.** Ribs move material away from the neutral axis, so I rises roughly with **height³**: a rib adds stiffness for very little mass.\n\n**Downsides / rules:**\n- Thick ribs cause **sink marks** on the show side: rib thickness ≈ **50–60% of wall**.\n- Tall thin ribs can **buckle** or be hard to fill; keep height ≲ 3× wall, add draft.\n- Ribs **concentrate stress** at their base; use a root radius.\n- Rib ends can be crack starters under impact.",
+   "look_for": [
+    "Height³ effect",
+    "Sink marks, rib ~0.5–0.6t, draft"
+   ],
+   "mistakes": [
+    "Making ribs as thick as the wall"
+   ],
+   "followup": "Ribs on the tension or compression side: does it matter?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-100",
+   "companies": [
+    "bonsai",
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "A test fixture vibrates a part at 50 Hz and nothing happens. At 55 Hz the part shakes violently. Why, and what do you do?",
+   "answer": "**55 Hz is near the part's (or fixture's) natural frequency: resonance.** Response is amplified by the quality factor, which can be 10–50× in lightly damped metal.\n\n**What to do:**\n- Confirm with a **sine sweep** or tap test and an accelerometer.\n- Check whether it's the **part or the fixture**: a fixture resonance corrupts the whole test. Fixtures should have first mode well above the test band.\n- Fix by changing **stiffness or mass** (shift the frequency), adding **damping**, or avoiding that speed.",
+   "look_for": [
+    "Resonance",
+    "Check fixture vs part",
+    "Shift frequency or add damping"
+   ],
+   "mistakes": [
+    "Blaming the controller without checking modes"
+   ],
+   "followup": "Why does adding mass sometimes make it worse?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-101",
+   "companies": [
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "A field robot's wire harness passes a bench test, but units come back with intermittent signal loss after weeks. Where do you look first?",
+   "answer": "**Wherever the wire moves or flexes relative to a rigid point.**\n\n- **Crimp barrel exits, connector backshells, solder joints**: wire strands fatigue at the edge of the stiff region (flex fatigue).\n- **Connector contacts**: fretting corrosion from vibration (micro-motion) raises contact resistance intermittently.\n- **Pass-throughs and sharp edges**: chafing through insulation.\n- **Moisture** at seals.\n\n**Method:** pull failed units, map failures to location, section or inspect the strands (flat, staggered breaks = fatigue), then reproduce with a **flex or vibration test while monitoring resistance**. Fix with strain relief, longer boots, clamping, or locking connectors.",
+   "look_for": [
+    "Flex fatigue at stiffness transitions",
+    "Fretting",
+    "Reproduce while monitoring"
+   ],
+   "mistakes": [
+    "Swapping parts without a root cause"
+   ],
+   "followup": "How would you tell fretting corrosion from a broken strand?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-102",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 1,
+   "q": "Which is harder to stretch: a 1 m long rubber band or a 0.5 m long one of the same rubber and section?",
+   "answer": "**The short one is twice as stiff.** Axial stiffness k = EA/L. Halve L, double k.\n\nSame idea anywhere: short bolts are stiffer than long bolts (and lose preload faster with small embedding), short wires stiffer than long ones, short drive shafts stiffer in torsion. Long bolts and 'reduced shank' bolts are used deliberately to make the bolt **more compliant** and hold preload better.",
+   "look_for": [
+    "k = EA/L",
+    "Long bolts keep preload better"
+   ],
+   "mistakes": [
+    "Saying they're equal because same material"
+   ],
+   "followup": "Why would a designer ever want a less stiff bolt?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-103",
+   "companies": [
+    "zipline",
+    "meta"
+   ],
+   "diff": 2,
+   "q": "A carbon fibre tube and an aluminium tube of the same outer size and mass. Which is stiffer, and when would you still pick aluminium?",
+   "answer": "**Carbon, usually by 2–4× in the fibre direction** (specific stiffness is much higher with a good layup).\n\n**Pick aluminium when:**\n- Loads are **multi-directional** or there are lots of joints, holes and inserts.\n- **Impact** and damage tolerance matter: carbon hides damage and fails brittle.\n- **Cost and lead time** matter, or you need to machine features.\n- **Galvanic** issues: carbon + aluminium in a wet environment corrodes the aluminium.\n- It's a prototype that will change.",
+   "look_for": [
+    "Directional stiffness",
+    "Impact/brittle",
+    "Galvanic corrosion with Al"
+   ],
+   "mistakes": [
+    "Saying carbon is always better"
+   ],
+   "followup": "How do you join a carbon tube to an aluminium bracket safely?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-104",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 1,
+   "q": "A battery pack runs at 400 V and another at 800 V, same power. What changes for the cables and the heat?",
+   "answer": "**At 800 V the current halves, so I²R losses drop 4× for the same cable**, or you can use a cable with **about half the copper area** for the same loss.\n\nTrade-offs: higher voltage needs better **insulation, creepage and clearance**, components rated for it, and more careful safety design. Less heat also means smaller cooling and faster charging for the same cable size.",
+   "look_for": [
+    "P = VI → I halves",
+    "Loss ∝ I² → 4×",
+    "Insulation/clearance costs"
+   ],
+   "mistakes": [
+    "Saying loss halves"
+   ],
+   "followup": "Why don't phones use high voltage, then?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-105",
+   "companies": [
+    "tesla",
+    "meta"
+   ],
+   "diff": 2,
+   "q": "A thin sheet metal panel drums and rattles. Name three ways to make it quieter without making it much heavier.",
+   "answer": "**Raise its natural frequency or add damping.**\n\n- **Add form**: beads, ribs, flanges, a slight dome (crowning). These add stiffness for almost no mass.\n- **Add damping**: constrained-layer damping pads, foam, adhesive instead of spot welds.\n- **Change boundary conditions**: more fastening points, shorter unsupported spans.\n- **Decouple the source**: isolate the vibrating thing feeding it.\n\nAvoid just thickening it: mass goes up linearly but stiffness ∝ t³, so it helps, but beads are far more efficient.",
+   "look_for": [
+    "Stiffen with form",
+    "Damping layer",
+    "Shorter spans"
+   ],
+   "mistakes": [
+    "Only 'make it thicker'"
+   ],
+   "followup": "How would you find which frequency is the problem?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-106",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "Two springs, k1 and k2. In series, is the combination stiffer or softer than the softest spring? In parallel?",
+   "answer": "**Series: softer than the softest.** 1/k = 1/k1 + 1/k2. A stiff part chained to a floppy one is floppy.\n\n**Parallel: stiffer than the stiffest.** k = k1 + k2.\n\nWhy it matters: system stiffness is a chain of bracket + bolts + bearing + housing. **The weakest link in series sets the stiffness**, so making an already stiff link stiffer does little. Find the compliant link first.",
+   "look_for": [
+    "Series formula",
+    "Weakest link controls"
+   ],
+   "mistakes": [
+    "Adding stiffness in series"
+   ],
+   "followup": "Your robot arm wobbles. How would you find the compliant link?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-107",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "A car brakes hard. Which way does the body pitch, and why do the front tyres do more work?",
+   "answer": "**Nose dives down.** Braking force acts at the ground, but inertia acts at the **centre of mass, above the ground**. That makes a pitching moment that **transfers load to the front axle**: ΔN = m·a·h / wheelbase.\n\nMore normal force on the front means more available grip there, so the fronts do most of the braking (often 60–70%). That's why front brakes are bigger and why braking balance is tuned. Lower CG or longer wheelbase → less transfer.",
+   "look_for": [
+    "ΔN = m·a·h/L",
+    "Front brakes bigger"
+   ],
+   "mistakes": [
+    "No CG-height reasoning"
+   ],
+   "followup": "How does an EV's low battery pack change this?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-108",
+   "companies": [
+    "bonsai",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "A motor runs fine on the bench, then overheats on the robot doing the same job. Name likely reasons.",
+   "answer": "**Something on the robot is different: load, cooling, or electrical.**\n\n- **Load**: friction, misalignment, binding in the drivetrain, a heavier real payload, more starts/stops (stall currents).\n- **Cooling**: enclosed, dusty, in the sun, no airflow, mounted to plastic instead of a metal heat sink.\n- **Electrical**: lower supply voltage (more current for the same power), PWM noise, wrong control gains making it 'fight' constantly.\n- **Ambient**: 40 °C field vs 22 °C lab.\n\n**Method**: log current and temperature on both, compare duty cycles, and isolate one variable at a time.",
+   "look_for": [
+    "Load, cooling, electrical buckets",
+    "Log current"
+   ],
+   "mistakes": [
+    "Just buying a bigger motor"
+   ],
+   "followup": "What one sensor would you add to tell these apart?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-109",
+   "companies": [
+    "tesla",
+    "meta"
+   ],
+   "diff": 1,
+   "q": "Why do snap fits, bolts and wires fail at the spot where something stiff meets something flexible?",
+   "answer": "**Stiffness transitions concentrate strain.** The flexible part bends, but the stiff part forces the bend to happen in a short distance right at the edge, so the local curvature and strain spike there.\n\nExamples: wire at the crimp barrel, cable at a rigid connector, root of a snap-fit arm, weld toe, bolt at the first engaged thread.\n\n**Fix**: make the transition **gradual**: tapered boots and strain reliefs, fillets, tapered snap arms, reduced-shank bolts.",
+   "look_for": [
+    "Strain concentrates at the transition",
+    "Gradual taper fix"
+   ],
+   "mistakes": [
+    "Making it stiffer (moves the problem)"
+   ],
+   "followup": "Why does a tapered snap arm last longer than a straight one?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-110",
+   "companies": [
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "A drone's battery is moved forward by 2 cm. What happens to the flight, and what does the flight controller have to do?",
+   "answer": "**The centre of gravity moves forward**, so the front motors carry more of the weight.\n\n- To hover level, the controller spins the **front motors faster** (or a fixed-wing trims nose-up).\n- That reduces **control margin** on the front motors: less spare thrust to correct a gust or pitch, and those motors run hotter.\n- If CG moves too far, a motor saturates and the drone can't hold attitude.\n\nIn design, you keep CG close to the **thrust centre** and check margin at max payload.",
+   "look_for": [
+    "Thrust distribution",
+    "Control margin / saturation"
+   ],
+   "mistakes": [
+    "Saying the controller fixes it so it doesn't matter"
+   ],
+   "followup": "How would you check CG on a drone quickly?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-111",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "A pipe carries hot fluid and is clamped rigidly at both ends. It heats up by 80 °C. Is that a problem?",
+   "answer": "**Yes. Restrained expansion makes big compressive stress.** σ = E·α·ΔT, and it doesn't depend on length.\n\nSteel: 200 GPa × 12×10⁻⁶ × 80 ≈ **190 MPa**, near yield for mild steel. Long thin pipes will **buckle** sideways first.\n\nFixes: expansion loops or bellows, sliding supports, one fixed end, flexible hoses. Same idea as rail gaps and bridge joints.",
+   "look_for": [
+    "σ = EαΔT independent of length",
+    "Buckling of long pipe",
+    "Expansion loops"
+   ],
+   "mistakes": [
+    "Thinking a short pipe avoids it"
+   ],
+   "followup": "Would an aluminium pipe be better or worse? (α doubles, E is 1/3)",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-112",
+   "companies": [
+    "bonsai",
+    "tesla"
+   ],
+   "diff": 1,
+   "q": "A plastic bracket holds a constant load fine on day one, but has sagged noticeably after a month at 50 °C. What happened?",
+   "answer": "**Creep.** Polymers deform slowly under constant stress, and it gets much faster near their glass transition or at higher temperature.\n\nDesign response: use the **creep modulus** (apparent modulus at your time and temperature) instead of the room-temperature data-sheet E, which can be 2–5× lower. Use glass-filled grades, lower the stress, add ribs, or move to metal for sustained loads. Bolted plastic joints lose preload the same way (stress relaxation): use metal inserts or compression limiters.",
+   "look_for": [
+    "Creep, temperature",
+    "Creep modulus",
+    "Compression limiters"
+   ],
+   "mistakes": [
+    "Calling it yield"
+   ],
+   "followup": "How would you test for creep quickly in validation?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-113",
+   "companies": [
+    "tesla",
+    "meta"
+   ],
+   "diff": 2,
+   "q": "Which is easier to tear: a piece of paper with a notch at the edge, or one without? Why does packaging have tear notches?",
+   "answer": "**The notched one, by far.** The notch is a **stress concentrator**: stress at a sharp tip is many times the average, so tearing starts at a much lower force. Once a tear starts it keeps going, because the crack tip stays sharp.\n\nPackaging uses this deliberately. In design, you do the opposite: avoid sharp internal corners, nicks and scratches, especially on parts that are cyclically loaded or brittle.",
+   "look_for": [
+    "Stress concentration",
+    "Crack tip stays sharp"
+   ],
+   "mistakes": [
+    "None, but explain the mechanism"
+   ],
+   "followup": "How would you stop a tear that has already started in a fabric or sheet?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-114",
+   "companies": [
+    "zipline",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "The same robot arm moves a load: once close to its base, once fully extended. Which needs more motor torque, and which is floppier?",
+   "answer": "**Fully extended: more torque and much floppier.**\n\n- Torque at the shoulder ∝ load × **reach** (and the arm's own weight × its CG distance).\n- Tip deflection for a cantilever ∝ **L³**, so doubling the reach makes it ~8× floppier, plus joint compliance gets **amplified by L** at the tip.\n- So spec motors and stiffness at **max reach and max payload**, and keep heavy parts (motors) near the base.",
+   "look_for": [
+    "Torque ∝ reach",
+    "Deflection ∝ L³",
+    "Motors near the base"
+   ],
+   "mistakes": [
+    "Only static torque, ignoring stiffness"
+   ],
+   "followup": "How does a gear backlash of 0.1° show up at a 1 m tip?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-115",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 1,
+   "q": "A spring scale reads 100 N hanging from a ceiling with a 100 N weight. Now you put a 100 N weight on each end over two pulleys. What does it read?",
+   "answer": "**100 N.** The scale reads the **tension** in it. In both cases each end is pulled with 100 N; in the ceiling case, the ceiling is simply supplying the other 100 N.\n\nIt's a free-body-diagram check: tension in a rope is the same throughout (if light, no friction), and a scale doesn't add the two ends.",
+   "look_for": [
+    "Tension, FBD",
+    "Ceiling provides the reaction"
+   ],
+   "mistakes": [
+    "Saying 200 N"
+   ],
+   "followup": "What if one weight were 100 N and the other 60 N?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-116",
+   "companies": [
+    "tesla",
+    "meta"
+   ],
+   "diff": 2,
+   "q": "You thread a steel bolt into aluminium instead of into a steel nut. What changes in the design?",
+   "answer": "**The aluminium threads become the weak link**, so you need **more thread engagement**: typically ~**2 × d** in aluminium vs ~1 × d in steel.\n\nAlso:\n- Aluminium threads **wear** with repeated assembly: use **helicoils or threaded inserts** for service joints.\n- **Galvanic corrosion** if it's wet: coat or isolate.\n- **Thermal**: aluminium expands more, so preload changes with temperature.\n- Bearing under the head on aluminium: use a **washer** to stop embedding and preload loss.",
+   "look_for": [
+    "Longer engagement",
+    "Inserts for repeated use",
+    "Galvanic, washers"
+   ],
+   "mistakes": [
+    "Same engagement as steel"
+   ],
+   "followup": "How would you work out the stripping force of the threads?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-117",
+   "companies": [
+    "zipline",
+    "tesla"
+   ],
+   "diff": 1,
+   "q": "An object is thrown up in the air. At the very top, what's its velocity and what's its acceleration?",
+   "answer": "**Velocity is zero (vertically); acceleration is still g, downward.** Gravity never turns off. Lots of people say acceleration is zero at the top, which would mean it hovers there forever.\n\nInterview point: separating **velocity** from **acceleration** is the same skill as separating deflection from load, or position from force in control loops.",
+   "look_for": [
+    "a = g throughout"
+   ],
+   "mistakes": [
+    "Acceleration zero at top"
+   ],
+   "followup": "With air drag, is the time going up longer or shorter than the time coming down?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-118",
+   "companies": [
+    "bonsai",
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "A strain gauge on a bracket shows the reading drift during a long test even though the load is constant. What could cause it?",
+   "answer": "**Usually temperature or the setup, not the part.**\n\n- **Temperature**: gauge resistance and the part expand with heat. Use a **temperature-compensated** gauge or a **half/full bridge** with dummy gauges.\n- **Adhesive creep** or a poor bond.\n- **Excitation self-heating**: too high a bridge voltage on a small gauge.\n- **Moisture** in the gauge or wiring.\n- **Real creep** if the part is plastic or near yield.\n\nCheck by logging temperature alongside and doing an unloaded run.",
+   "look_for": [
+    "Temperature compensation / bridge",
+    "Unloaded control run"
+   ],
+   "mistakes": [
+    "Assuming the part is yielding"
+   ],
+   "followup": "Why does a full bridge cancel temperature effects?",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-119",
+   "companies": [
+    "tesla",
+    "meta"
+   ],
+   "diff": 1,
+   "q": "A heavy box on the floor: is it easier to push it or pull it with a rope angled upward?",
+   "answer": "**Pulling with an upward angle is easier.**\n\n- Pulling up at angle θ **reduces the normal force** (N = mg − F sin θ), so friction drops.\n- Pushing down at an angle **adds** to the normal force, so friction rises.\n\nThe best pull angle is where tan θ = μ, a nice little optimisation. Same logic for how you'd load a robot's gripper or a cart handle.",
+   "look_for": [
+    "Normal force changes",
+    "Optimum tan θ = μ"
+   ],
+   "mistakes": [
+    "Same either way"
+   ],
+   "followup": "Derive the best angle.",
+   "cat": "puzzles",
+   "slot": "puzzle"
+  },
+  {
+   "id": "iq-120",
+   "companies": [
+    "bonsai",
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "A part fails a test. Your manager asks 'is it a design problem or a manufacturing problem?' How do you find out?",
+   "answer": "**Compare the failed parts with the drawing and with good parts.**\n\n- **Measure** failed vs passing units: dimensions, material certs, hardness, surface finish, torque records.\n- If failed parts are **in spec** and still fail → likely **design** (margin too small).\n- If failed parts are **out of spec** or from one lot/shift/tool → likely **manufacturing** (or the tolerance is too tight for the process).\n- **Fractography**: fatigue vs overload vs defect (porosity, inclusion).\n- Reproduce with a known-good part at the same load.\n\nOften it's both: a design with small margin that's sensitive to normal process variation.",
+   "look_for": [
+    "In-spec vs out-of-spec split",
+    "Lot traceability",
+    "Reproduce"
+   ],
+   "mistakes": [
+    "Guessing from one sample"
+   ],
+   "followup": "What data would you want the factory to record so this is faster next time?",
+   "cat": "puzzles",
+   "slot": "puzzle"
   }
  ]
 }

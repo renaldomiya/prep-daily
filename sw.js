@@ -1,6 +1,6 @@
 /* Offline support. Bump CACHE when you change app files (not needed for cards.json). */
-const CACHE = 'prepdaily-v1';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'cards.json',
+const CACHE = 'prepdaily-v2';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'puzzles.js', 'manifest.webmanifest', 'cards.json',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

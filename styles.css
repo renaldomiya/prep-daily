@@ -229,3 +229,14 @@ a { color: var(--easy); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Puzzles: commit-first prompt, gut-call choices, verdict */
+.commit { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: #fcd34d1a; border: 1px solid #fcd34d55; font-size: 15px; }
+.commit b { color: #f59e0b; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; }
+.choices button { padding: 15px 8px; border-radius: 14px; font-weight: 800; font-size: 15px; background: var(--surface2); color: var(--text); border: 2px solid transparent; }
+.choices button:active { border-color: var(--accent); transform: scale(.97); }
+.verdict { margin: 10px 0 4px; padding: 10px 12px; border-radius: 12px; font-weight: 700; font-size: 15px; }
+.verdict.right { background: #22c55e22; color: var(--good); }
+.verdict.wrong { background: #ef444422; color: var(--again); }
+.qsmall { font-size: 14px; color: var(--muted); margin: 6px 0 10px; }

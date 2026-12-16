@@ -2,8 +2,11 @@
 
 Interview trivia of the day: a phone-first flashcard app for mechanical and robotics hardware interviews (Tesla, Bonsai Robotics, Zipline, Meta). Plain HTML/CSS/JS, no build step, works offline, installs to your home screen.
 
-- **Today:** 10 cards a day: 5 technical, 2 behavioural/deep-dive, 1 company card, 1 estimation, 1 boss card.
-- **Spaced repetition:** rate each card Again / Hard / Good / Easy and it comes back at the right time.
+- **Today:** 10 cards a day, puzzle-heavy: 3 intuition puzzles ("which one / what happens?"), 2 quick puzzles, 1 technical, 1 behavioural/deep-dive, 1 estimation, 1 company card, 1 boss card.
+- **Intuition puzzles:** 120 hand-written gut-check questions (hollow vs solid, thermal expansion, bolts, springs, failures) with the reasoning and the trap.
+- **Quick puzzles:** 38 generators in `puzzles.js`, including "duels" that change the *setup* each time (material, section, supports, load, length) and ask you to call A, B or the same before you see the answer. They never run out.
+- **Keep going:** an endless mode. Due cards first, then puzzles and new cards (max 15 new deck cards a day), then study-ahead on your shakiest cards.
+- **Spaced repetition:** rate each card Again / Hard / Good / Easy and it comes back at the right time. Nothing waits more than 30 days, so important cards keep returning. Generated puzzles are scheduled by type, so a type you miss comes back sooner with a new setup.
 - **Streaks, XP and levels**, plus a weekly summary of your weakest categories.
 - **Drill:** filter by company, category, sketch cards or boss cards.
 - **Backup:** More → Export saves a JSON file; Import restores it on any device.
@@ -77,7 +80,7 @@ If you edit the JSON and the app shows no cards, the file probably has a typo (a
 
 ## Changing the app itself
 
-If you change `index.html`, `styles.css` or `app.js`, also bump the `CACHE` name at the top of `sw.js` (e.g., `prepdaily-v2`) so phones download the new version. Card changes don't need this.
+If you change `index.html`, `styles.css`, `app.js` or `puzzles.js`, also bump the `CACHE` name at the top of `sw.js` (e.g., `prepdaily-v3`) so phones download the new version. Card changes don't need this.
 
 ## Files
 
@@ -86,6 +89,7 @@ If you change `index.html`, `styles.css` or `app.js`, also bump the `CACHE` name
 | `index.html` | Page shell |
 | `styles.css` | Look and feel |
 | `app.js` | Everything the app does: scheduling, XP, screens, backup |
+| `puzzles.js` | Puzzle generators and duels (add a template to add a new puzzle type) |
 | `cards.json` | The deck |
 | `sw.js` | Offline caching |
 | `manifest.webmanifest`, `icons/` | Home-screen install |

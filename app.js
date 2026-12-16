@@ -6,7 +6,7 @@
   'use strict';
 
   const STORE_KEY = 'prepdaily.v1';
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.1.0';
 
   // ---------- Reference data ----------
   const CATS = {
@@ -20,6 +20,7 @@
     estimation:  { name: 'Estimation & first principles', short: 'Estimation', color: '#5eead4' },
     behavioural: { name: 'Behavioural (STAR)',      short: 'Behavioural', color: '#d8b4fe' },
     deepdive:    { name: 'Project deep-dives',      short: 'Deep-dive', color: '#c4b5fd' },
+    puzzles:     { name: 'Intuition puzzles',       short: 'Puzzle',    color: '#fcd34d' },
   };
   const COMPANIES = {
     tesla:  { name: 'Tesla',  emoji: '⚡' },
@@ -29,15 +30,17 @@
   };
   const SLOT_LABEL = {
     tech: 'Technical', story: 'Behavioural / deep-dive', company: 'Company card',
-    fermi: 'Estimation', boss: 'Boss card',
+    fermi: 'Estimation', boss: 'Boss card', puzzle: 'Intuition puzzle', gen: 'Quick puzzle',
   };
   // Today's mix, in play order. The boss card comes last as the finale.
-  const DAILY_SLOTS = ['tech', 'tech', 'story', 'tech', 'fermi', 'tech', 'company', 'story', 'tech', 'boss'];
+  // 'puzzle' = hand-written intuition puzzle, 'gen' = generated duel/quick puzzle (fresh setup every time).
+  const DAILY_SLOTS = ['puzzle', 'gen', 'tech', 'puzzle', 'story', 'gen', 'fermi', 'puzzle', 'company', 'boss'];
+  const NEW_DECK_PER_DAY = 15; // cap on brand-new deck cards per day in Keep going mode
   // Company slot rotation, weighted toward the referrals (Tesla #1, Bonsai #2).
   const COMPANY_ROTATION = ['tesla', 'bonsai', 'tesla', 'zipline', 'bonsai', 'tesla', 'meta', 'bonsai'];
   const PRIORITY_WEIGHT = { tesla: 3, bonsai: 2.5, zipline: 1.5, meta: 1.2 };
   const XP_FOR = { 1: 2, 2: 6, 3: 10, 4: 12 };
-  const MAX_IVL = 45; // keep cards cycling before Jan–Feb interviews
+  const MAX_IVL = 30; // important cards keep coming back at least monthly
 
   // ---------- State ----------
   let cards = [];          // merged deck
@@ -142,9 +145,24 @@
     mergeDeck(base, state.personal || []);
   }
 
+  // Generated puzzles aren't in the deck; build them from their id ("pz-<template>#<seed>").
+  const genCache = new Map();
+  function cardOf(id) {
+    if (byId.has(id)) return byId.get(id);
+    if (!window.PUZZLES) return null;
+    if (!genCache.has(id)) {
+      const c = window.PUZZLES.fromId(id);
+      if (!c) return null;
+      if (genCache.size > 300) genCache.clear();
+      genCache.set(id, c);
+    }
+    return genCache.get(id);
+  }
+  const srsKey = id => { const c = cardOf(id); return (c && c.srsId) || id; };
+
   // ---------- Spaced repetition (SM-2 style, 4 buttons) ----------
   function preview(id, r) {
-    return schedule({ ...(state.srs[id] || {}) }, r).ivl;
+    return schedule({ ...(state.srs[srsKey(id)] || {}) }, r).ivl;
   }
   function schedule(s, r) {
     s.ivl = s.ivl || 0; s.ease = s.ease || 2.5; s.reps = s.reps || 0; s.lapses = s.lapses || 0;
@@ -165,12 +183,14 @@
   }
   function rate(id, r) {
     const t = today();
-    const s = schedule(state.srs[id] || {}, r);
+    const key = srsKey(id);
+    const s = schedule(state.srs[key] || {}, r);
     s.due = t + Math.max(s.ivl, r === 1 ? 1 : s.ivl);
     s.last = t;
-    state.srs[id] = s;
-    const c = byId.get(id);
-    state.log.push({ d: t, id, c: c ? c.cat : '', r });
+    state.srs[key] = s;
+    const c = cardOf(id);
+    state.log.push({ d: t, id: key, c: c ? c.cat : '', r });
+    if (state.log.length > 5000) state.log = state.log.slice(-4000);
     let gained = XP_FOR[r] + (c ? (c.diff - 1) * 2 : 0);
     if (c && c.slot === 'boss') gained *= 2;
     state.xp += gained;
@@ -199,7 +219,28 @@
     for (const c of list) { x -= cardWeight(c); if (x <= 0) return c; }
     return list[list.length - 1];
   }
+  // Generated puzzles: due templates first, then unseen ones (duels favoured), then any.
+  function pickGen(chosen, t, rand) {
+    if (!window.PUZZLES) return null;
+    const used = new Set([...chosen].map(id => srsKey(id)));
+    const ts = window.PUZZLES.templates.filter(x => !used.has(x.srsId));
+    if (!ts.length) return null;
+    const due = ts.filter(x => state.srs[x.srsId] && state.srs[x.srsId].due <= t)
+      .sort((a, b) => state.srs[a.srsId].due - state.srs[b.srsId].due);
+    let tpl;
+    if (due.length) tpl = due[0];
+    else {
+      const unseen = ts.filter(x => !state.srs[x.srsId]);
+      const l = unseen.length ? unseen : ts;
+      const duels = l.filter(x => x.key.startsWith('duel-'));
+      const from = duels.length && rand() < 0.6 ? duels : l;
+      tpl = from[Math.floor(rand() * from.length)];
+    }
+    const seed = Math.floor(rand() * 1e9);
+    return cardOf(`pz-${tpl.key}#${seed}`);
+  }
   function pickFor(slot, chosen, t, rand) {
+    if (slot === 'gen') return pickGen(chosen, t, rand);
     let pool;
     if (slot === 'company') {
       const p = state.settings.priority;
@@ -213,7 +254,7 @@
     if (!pool.length) pool = cards.filter(c => c.slot === 'tech' && !chosen.has(c.id));
     if (!pool.length) return null;
 
-    const usedCats = new Set([...chosen].map(id => byId.get(id)?.cat));
+    const usedCats = new Set([...chosen].map(id => cardOf(id)?.cat));
     const fresh = l => { const f = l.filter(c => !usedCats.has(c.cat)); return f.length ? f : l; };
 
     const due = pool.filter(c => state.srs[c.id] && state.srs[c.id].due <= t)
@@ -254,7 +295,47 @@
   }
   function dueCount() {
     const t = today();
-    return cards.filter(c => state.srs[c.id] && state.srs[c.id].due <= t).length;
+    const gen = window.PUZZLES ? window.PUZZLES.templates.filter(x => state.srs[x.srsId] && state.srs[x.srsId].due <= t).length : 0;
+    return cards.filter(c => state.srs[c.id] && state.srs[c.id].due <= t).length + gen;
+  }
+
+  // ---------- Keep going (endless) ----------
+  // Order: anything due → hand-written intuition puzzles you haven't seen → generated puzzles
+  // → a few new deck cards (capped per day) → study-ahead on the shakiest cards. Never runs out.
+  function newDeckToday(t) {
+    const before = new Set(state.log.filter(e => e.d < t).map(e => e.id));
+    return new Set(state.log.filter(e => e.d === t && !String(e.id).startsWith('pz-') && e.c !== 'puzzles' && !before.has(e.id)).map(e => e.id)).size;
+  }
+  function nextEndless(s) {
+    const t = today();
+    const rand = Math.random;
+    const recent = new Set(s.queue.slice(-40).map(srsKey));
+    const ok = c => !recent.has(c.srsId || c.id);
+    const step = s.endlessStep = (s.endlessStep || 0) + 1;
+    const due = cards.filter(c => state.srs[c.id] && state.srs[c.id].due <= t && ok(c))
+      .sort((a, b) => state.srs[a.id].due - state.srs[b.id].due);
+    if (due.length && step % 3 !== 0) return due[0].id;
+    if (step % 4 === 3 && newDeckToday(t) < NEW_DECK_PER_DAY) {
+      const fresh = cards.filter(c => !state.srs[c.id] && c.slot !== 'boss' && c.slot !== 'puzzle' && ok(c));
+      if (fresh.length) return weightedPick(fresh, rand).id;
+    }
+    if (step % 3 === 0 || !due.length) {
+      const g = pickGen(new Set(s.queue.slice(-12)), t, rand);
+      if (g && step % 2 === 0) return g.id;
+    }
+    const puzzles = cards.filter(c => c.slot === 'puzzle' && !state.srs[c.id] && ok(c));
+    if (puzzles.length && step % 2 === 1) return puzzles[Math.floor(rand() * puzzles.length)].id;
+    if (newDeckToday(t) < NEW_DECK_PER_DAY) {
+      const fresh = cards.filter(c => !state.srs[c.id] && c.slot !== 'boss' && ok(c));
+      if (fresh.length) return weightedPick(fresh, rand).id;
+    }
+    // Everything seen: generated puzzle or the shakiest card, alternating.
+    if (step % 2 === 0) { const g = pickGen(new Set(), t, rand); if (g) return g.id; }
+    const ahead = cards.filter(c => state.srs[c.id] && ok(c))
+      .sort((a, b) => (state.srs[b.id].lapses - state.srs[a.id].lapses) || (state.srs[a.id].due - state.srs[b.id].due));
+    if (ahead.length) return ahead[0].id;
+    const g = pickGen(new Set(), t, rand);
+    return g ? g.id : cards[Math.floor(rand() * cards.length)].id;
   }
 
   // ---------- Streak & level ----------
@@ -319,6 +400,9 @@
     return esc(s)
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
       .replace(/\[fill:\s*(.+?)\]/g, '<span class="fill">✎ $1</span>');
+  }
+  function richQ(text) {
+    return String(text).split('\n').map(l => l.trim() ? inline(l) : '').join('<br>');
   }
   function rich(text) {
     const blocks = String(text).split(/\n\s*\n/);
@@ -407,11 +491,11 @@
     const due = dueCount();
 
     const mix = day.queue.map(q => {
-      const c = byId.get(q.id); if (!c) return '';
+      const c = cardOf(q.id); if (!c) return '';
       const done = doneSet.has(q.id);
       const label = q.slot === 'company' ? `${SLOT_LABEL.company}${c.companies[0] && COMPANIES[c.companies[0]] ? ' · ' + COMPANIES[c.companies[0]].name : ''}`
-        : q.slot === 'tech' ? CATS[c.cat].short : SLOT_LABEL[q.slot];
-      const icon = q.slot === 'boss' ? '👑' : c.sketch ? '✏️' : '';
+        : q.slot === 'tech' ? CATS[c.cat].short : q.slot === 'gen' ? (c.puzzleName || SLOT_LABEL.gen) : SLOT_LABEL[q.slot];
+      const icon = q.slot === 'boss' ? '👑' : q.slot === 'puzzle' ? '🧠' : q.slot === 'gen' ? '🎲' : c.sketch ? '✏️' : '';
       return `<div class="mixrow ${done ? 'done' : ''}"><span class="dot">${done ? '✓' : ''}</span>
         <span class="what">${icon} ${esc(label)}</span><span class="tag">${'★'.repeat(c.diff)}</span></div>`;
     }).join('');
@@ -433,8 +517,9 @@
         <div class="mix">${mix}</div>
         <div style="margin-top:14px">
           ${day.completed
-            ? `<button class="btn ghost" data-act="bonus" ${due ? '' : 'disabled'}>⚡ Bonus round${due ? ` · ${Math.min(10, due)} due` : ' · nothing due'}</button>`
-            : `<button class="btn" data-act="start">${startLabel}</button>`}
+            ? `<button class="btn" data-act="endless">♾️ Keep going${due ? ` · ${due} due first` : ''}</button>`
+            : `<button class="btn" data-act="start">${startLabel}</button>
+               <button class="btn ghost small" style="margin-top:10px" data-act="endless">♾️ Keep going (endless)</button>`}
         </div>
       </div>
 
@@ -480,6 +565,12 @@
         <button class="chip ${drillSel.sketch ? 'on' : ''}" data-act="togsketch">✏️ Sketch it <span class="n">${cards.filter(c => c.sketch).length}</span></button>
         <button class="chip ${drillSel.boss ? 'on' : ''}" data-act="togboss">👑 Boss cards <span class="n">${cards.filter(c => c.slot === 'boss').length}</span></button>
       </div>
+      <h3>Endless</h3>
+      <div class="btnrow">
+        <button class="btn ghost small" data-act="sprint">🎲 Puzzle sprint · 10</button>
+        <button class="btn ghost small" data-act="endless">♾️ Keep going</button>
+      </div>
+      <p class="sub" style="margin-top:6px">Sprints are generated "which one?" duels and quick puzzles: the setup changes every time (material, shape, supports, length), not just the numbers.</p>
       <div style="margin-top:22px">
         <button class="btn" data-act="startdrill" ${pool.length ? '' : 'disabled'}>Drill ${Math.min(10, pool.length)} of ${pool.length} cards</button>
         ${(drillSel.cats.size || drillSel.cos.size || drillSel.sketch || drillSel.boss) ? '<button class="btn ghost small" style="margin-top:10px" data-act="clearsel">Clear filters</button>' : ''}
@@ -594,24 +685,30 @@
     return pool.map(c => [score(c), c]).sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1].id);
   }
   function exitSession() {
+    if (session && session.mode === 'endless' && session.idx > 0 && session.queue.length > session.idx) {
+      session.queue.length = session.idx; session.flipped = false; renderStudy(); return; // show the summary
+    }
     session = null; render();
   }
 
   function renderStudy() {
     const s = session;
     if (s.idx >= s.queue.length) return renderDone();
-    const c = byId.get(s.queue[s.idx]);
+    const c = cardOf(s.queue[s.idx]);
     if (!c) { s.idx++; return renderStudy(); }
+    const endless = s.mode === 'endless';
     const doneCount = s.mode === 'daily' ? s.startDone + s.idx : s.idx;
     const total = s.mode === 'daily' ? s.total + s.requeued.size : s.queue.length;
-    const pct = Math.min(100, Math.round(doneCount / Math.max(1, total) * 100));
+    const pct = endless ? 100 : Math.min(100, Math.round(doneCount / Math.max(1, total) * 100));
     const slot = s.mode === 'daily' ? (getDay().queue.find(q => q.id === c.id)?.slot || c.slot) : c.slot;
     const isBoss = slot === 'boss';
+    const isPuzzle = c.slot === 'puzzle' || c.source === 'puzzle';
+    const label = s.mode === 'daily' ? SLOT_LABEL[slot] : endless ? (c.source === 'puzzle' ? SLOT_LABEL.gen : isPuzzle ? SLOT_LABEL.puzzle : 'Keep going') : s.mode === 'sprint' ? SLOT_LABEL.gen : 'Drill';
 
     const head = `<div class="studytop">
         <button class="x" data-act="exit" aria-label="Close">✕</button>
         <div class="bar"><i style="width:${pct}%"></i></div>
-        <span class="cnt">${Math.min(doneCount + 1, total)}/${total}</span></div>`;
+        <span class="cnt">${endless ? '♾️ ' + (s.idx + 1) : Math.min(doneCount + 1, total) + '/' + total}</span></div>`;
     const meta = `<div class="meta">${isBoss ? '<span class="pill boss">👑 BOSS CARD · 2× XP</span>' : ''}${catPill(c)}${coPills(c)}${c.sketch ? '<span class="pill sketch">✏️ Sketch it</span>' : ''}<span style="flex:1"></span>${diffStars(c.diff)}</div>`;
 
     if (!s.flipped) {
@@ -619,9 +716,10 @@
       const R = 52, C = 2 * Math.PI * R;
       $view.innerHTML = head + `
         <div class="card enter" data-act="flip">
-          <div class="slotlbl">${esc(s.mode === 'daily' ? SLOT_LABEL[slot] : 'Drill')}</div>
+          <div class="slotlbl">${esc(c.puzzleName && label === SLOT_LABEL.gen ? label + ' · ' + c.puzzleName : label)}</div>
           ${meta}
-          <div class="q">${inline(c.q)}</div>
+          <div class="q">${richQ(c.q)}</div>
+          ${isPuzzle && !c.choices ? '<div class="commit">🧠 <b>Commit first:</b> say your answer and one reason out loud, then flip.</div>' : ''}
           ${c.sketch ? `<div class="sketchbox"><b>✏️ Sketch it first.</b> ${inline(c.sketch)}</div>` : ''}
           ${isBoss ? '<p class="sub" style="margin-top:12px">Talk it through out loud: requirements → concepts → pick one → risks → how you\'d test it.</p>' : ''}
           ${tsec ? `<div class="timer"><div class="ring" id="ring">
@@ -630,23 +728,30 @@
               stroke-dasharray="${C}" stroke-dashoffset="0"/></svg>
             <div class="t"><div><span id="tleft">${tsec}</span><small>think</small></div></div></div></div>` : ''}
         </div>`;
-      $view.insertAdjacentHTML('beforeend', `<div class="dock">
+      if (c.choices) {
+        $view.insertAdjacentHTML('beforeend', `<div class="dock">
+          <div class="dockhint">Gut call first, then see why</div>
+          <div class="choices">${c.choices.map((x, i) => `<button data-act="choose" data-i="${i}">${esc(x)}</button>`).join('')}</div></div>`);
+      } else {
+        $view.insertAdjacentHTML('beforeend', `<div class="dock">
           <div class="dockhint">${c.sketch ? 'Draw it on paper, then flip' : 'Answer out loud, then flip'} · tap card or space</div>
           <button class="btn" data-act="flip">${c.sketch ? '✏️ I sketched it · Flip' : 'Flip card'}</button></div>`);
+      }
       if (tsec) startTimer(tsec, C);
     } else {
       const iv = r => fmtIvl(preview(c.id, r));
       $view.innerHTML = head + `
         <div class="card flipping">
           ${meta}
-          <p class="qsmall">${inline(c.q)}</p>
+          <div class="qsmall">${richQ(c.q)}</div>
+          ${c.choices && s.choice != null ? `<div class="verdict ${s.choice === c.correct ? 'right' : 'wrong'}">${s.choice === c.correct ? '✓ Right call' : `✗ You picked “${esc(c.choices[s.choice])}”`} · answer: <b>${esc(c.choices[c.correct])}</b></div>` : ''}
           <div class="ans">${rich(c.answer)}</div>
           ${c.look_for.length ? `<div class="sect look"><h4>What interviewers look for</h4><ul>${c.look_for.map(x => `<li>${inline(x)}</li>`).join('')}</ul></div>` : ''}
           ${c.mistakes.length ? `<div class="sect miss"><h4>Common mistakes</h4><ul>${c.mistakes.map(x => `<li>${inline(x)}</li>`).join('')}</ul></div>` : ''}
           ${c.followup ? `<div class="sect fu"><h4>Follow-up they might ask</h4><div>${inline(c.followup)}</div></div>` : ''}
         </div>`;
       $view.insertAdjacentHTML('beforeend', `<div class="dock">
-          <div class="dockhint">How well did you know it?</div>
+          <div class="dockhint">${c.choices && s.choice != null ? (s.choice === c.correct ? 'Right call. Was your reasoning right too?' : 'Wrong call: Again brings this type back tomorrow') : 'How well did you know it?'}</div>
           <div class="rate">
             <button class="again" data-act="rate" data-r="1">Again<small>${iv(1)}</small></button>
             <button class="hard" data-act="rate" data-r="2">Hard<small>${iv(2)}</small></button>
@@ -678,6 +783,11 @@
   }
   function stopTimer() { if (timerHandle) { clearInterval(timerHandle); timerHandle = null; } }
 
+  function choose(i) {
+    if (!session || session.flipped) return;
+    session.choice = i;
+    flip();
+  }
   function flip() {
     if (!session || session.flipped) return;
     session.flipped = true; stopTimer(); buzz(10);
@@ -695,7 +805,8 @@
       const day = getDay();
       if (!day.done.includes(id)) { day.done.push(id); save(); }
     }
-    s.idx++; s.flipped = false;
+    s.idx++; s.flipped = false; s.choice = null;
+    if (s.mode === 'endless' && s.idx >= s.queue.length) s.queue.push(nextEndless(s));
     renderStudy(); window.scrollTo(0, 0);
   }
 
@@ -709,7 +820,7 @@
       if (bonus) { confetti(); buzz([40, 60, 40, 60, 120]); }
       msg = bonus ? `Daily deck cleared. Streak: <b>${state.streak.count}</b> 🔥` : 'Daily deck cleared.';
     } else {
-      msg = s.mode === 'bonus' ? 'Bonus round done.' : 'Drill done.';
+      msg = s.mode === 'bonus' ? 'Bonus round done.' : s.mode === 'sprint' ? 'Sprint done.' : s.mode === 'endless' ? `Nice: ${s.idx} cards.` : 'Drill done.';
       confetti();
     }
     const wk = weekStats();
@@ -720,7 +831,8 @@
       <p class="sub">+${s.gained + bonus} XP this session${bonus ? ` (incl. ${bonus} streak bonus)` : ''}</p>
       ${wk.weak[0] ? `<div class="panel" style="text-align:left;margin-top:22px"><b>Weak spot this week:</b> ${esc(CATS[wk.weak[0].k].name)}<br>
         <button class="btn ghost small" style="margin-top:10px" data-act="drillcat" data-cat="${wk.weak[0].k}">🎯 Drill it now</button></div>` : ''}
-      <button class="btn" style="margin-top:18px" data-act="exit">Back to home</button>
+      <button class="btn" style="margin-top:18px" data-act="endless">♾️ Keep going</button>
+      <button class="btn ghost" style="margin-top:10px" data-act="exit">Back to home</button>
     </div>`;
     session = null;
   }
@@ -794,6 +906,18 @@
         const due = cards.filter(c => state.srs[c.id] && state.srs[c.id].due <= t);
         startSession('bonus', drillIds(due, 10)); break;
       }
+      case 'endless': {
+        session = null;
+        const s0 = { queue: [], endlessStep: 0 };
+        startSession('endless', [nextEndless(s0)]);
+        session.endlessStep = s0.endlessStep; break;
+      }
+      case 'sprint': {
+        const ids = []; const t = today();
+        for (let i = 0; i < 10; i++) { const g = pickGen(new Set(ids), t, Math.random); if (g) ids.push(g.id); }
+        session = null; startSession('sprint', ids); break;
+      }
+      case 'choose': choose(+el.dataset.i); break;
       case 'flip': if (e.target.closest('.dock') || el.classList.contains('card')) flip(); break;
       case 'rate': doRate(+el.dataset.r); break;
       case 'exit': exitSession(); break;
@@ -832,7 +956,8 @@
 
   document.addEventListener('keydown', e => {
     if (!session) return;
-    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!session.flipped) flip(); }
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!session.flipped && !cardOf(session.queue[session.idx])?.choices) flip(); }
+    if (!session.flipped && /^[1-3]$/.test(e.key) && cardOf(session.queue[session.idx])?.choices) { choose(+e.key - 1); return; }
     if (session.flipped && /^[1-4]$/.test(e.key)) doRate(+e.key);
     if (e.key === 'Escape') exitSession();
   });
