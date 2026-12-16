@@ -1,0 +1,3060 @@
+{
+ "version": 1,
+ "updated": "2026-12-16",
+ "about": "Prep Daily deck. Add cards here; see README for the format.",
+ "cards": [
+  {
+   "id": "mech-01",
+   "cat": "mechanics",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 1,
+   "sketch": "Draw the cantilever, the tip load, the reaction force and the fixed-end moment before you calculate.",
+   "q": "A 300 mm long aluminium cantilever, 20 × 20 mm square section, carries 200 N at the tip. Estimate the peak bending stress and the tip deflection.",
+   "answer": "**Moment at the wall:** M = F·L = 200 × 0.3 = 60 N·m.\n**Section:** I = bh³/12 = 0.02⁴/12 ≈ 1.33×10⁻⁸ m⁴, c = 10 mm.\n**Stress:** σ = Mc/I = 60 × 0.01 / 1.33×10⁻⁸ ≈ **45 MPa**, top fibre in tension, bottom in compression, at the wall.\n**Deflection:** δ = FL³/(3EI) = 200 × 0.027 / (3 × 69 GPa × 1.33×10⁻⁸) ≈ **2.0 mm**.\n\nCompare 45 MPa to 6061-T6 yield (~275 MPa): about 6× margin on yield, so stiffness, not strength, probably drives this design.",
+   "look_for": [
+    "Draws the FBD and states where the peak is",
+    "Gets units right and sanity-checks magnitude",
+    "Compares to a material limit and says which one governs (stress or deflection)"
+   ],
+   "mistakes": [
+    "Using the polar moment J instead of I",
+    "Forgetting the cube on L, or the cube on h",
+    "Quoting stress without saying where it occurs"
+   ],
+   "followup": "How would the deflection change if you doubled the height of the section? (8× stiffer, since I ∝ h³.)"
+  },
+  {
+   "id": "mech-02",
+   "cat": "mechanics",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "sketch": "Sketch a beam with a uniform load, once simply supported and once with both ends fixed, and draw the deflected shape of each.",
+   "q": "Same beam, same uniform load: how much stiffer is it with both ends fixed instead of simply supported? Why does that matter when placing clamps or supports?",
+   "answer": "Max deflection:\n- Simply supported: δ = 5wL⁴ / 384EI\n- Fixed–fixed: δ = wL⁴ / 384EI\n\nSo fixing both ends is **5× stiffer** in the middle. Also, deflection scales with **L⁴**: halving the span between supports cuts sag by 16×.\n\nThe practical lesson is that **support spacing beats section size**. Adding a support in the middle of a long run usually does more than a heavier tube. Real clamps aren't perfectly fixed, so the truth sits between the two cases, and you should bound it with both.",
+   "look_for": [
+    "Knows the L⁴ scaling and uses it to argue for support placement",
+    "Recognises real boundary conditions are in between ideal cases",
+    "Connects it to a real design decision"
+   ],
+   "mistakes": [
+    "Assuming a bolted clamp is perfectly fixed",
+    "Upsizing the section when moving a support would be cheaper"
+   ],
+   "followup": "Your FEA assumes rigid clamps. How would you check how wrong that assumption is?"
+  },
+  {
+   "id": "mech-03",
+   "cat": "mechanics",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "When does buckling govern over yielding for a column, and how do end conditions change the buckling load?",
+   "answer": "**Euler:** P_cr = π²EI / (KL)². Buckling governs for slender members: high slenderness ratio KL/r (r = √(I/A)). For short, stocky columns the material yields first, and in the middle range you use the Johnson parabola.\n\n**Effective length factor K:**\n- Pinned–pinned: K = 1\n- Fixed–free (flagpole): K = 2, so **4× weaker** than pinned–pinned\n- Fixed–pinned: K ≈ 0.7\n- Fixed–fixed: K = 0.5, so 4× stronger than pinned–pinned\n\nBuckling depends on **E and I, not strength**, so a higher-strength alloy doesn't help a slender strut. A tube beats a solid bar of the same mass because it has more I per unit area.",
+   "look_for": [
+    "States the slenderness criterion, not just the formula",
+    "Notes that strength doesn't help, stiffness and geometry do",
+    "Knows to apply a large safety factor because buckling is sensitive to imperfections"
+   ],
+   "mistakes": [
+    "Using yield strength in the buckling formula",
+    "Forgetting the weak axis of a non-symmetric section"
+   ],
+   "followup": "A thin-walled tube can also fail by local buckling of the wall. How would you guard against that?"
+  },
+  {
+   "id": "mech-04",
+   "cat": "mechanics",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 1,
+   "sketch": "Cut a thin-walled cylinder in half lengthwise and draw the FBD that gives you hoop stress.",
+   "q": "Derive hoop and axial stress in a thin-walled pressure vessel. Why do overpressured pipes split lengthwise?",
+   "answer": "Cut the cylinder lengthwise. Pressure acting on the projected area 2r·L is resisted by two walls of area t·L:\n**Hoop:** σ_h = pr / t\n\nCut it crosswise. Pressure on πr² is resisted by the ring 2πr·t:\n**Axial:** σ_a = pr / 2t\n\nHoop stress is **twice** the axial stress, so the crack opens along the length (it's driven by hoop stress). The thin-wall assumption holds for r/t > ~10. Below that, use the Lamé thick-wall equations.",
+   "look_for": [
+    "Derives it from an FBD rather than reciting",
+    "Explains the 2:1 ratio physically",
+    "Knows the validity limit"
+   ],
+   "mistakes": [
+    "Mixing up radius and diameter (factor of 2)",
+    "Applying thin-wall formulas to a thick cylinder"
+   ],
+   "followup": "For a sphere of the same radius and pressure, what is the wall stress? (pr/2t in all directions.)"
+  },
+  {
+   "id": "mech-05",
+   "cat": "mechanics",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "A drive shaft sees bending and torque together. How do you check it, and why are hollow shafts common?",
+   "answer": "Find the stresses at the critical surface point:\n- Bending: σ = Mc / I = 32M / πd³ (solid)\n- Torsion: τ = Tr / J = 16T / πd³ (solid)\n\nCombine for a ductile material with **von Mises**: σ_vm = √(σ² + 3τ²), and compare to yield with a safety factor. For a rotating shaft, the bending stress is **fully reversed** every revolution, so fatigue usually governs, not static yield.\n\n**Hollow shafts:** stress is highest at the outer fibre and zero at the centre, so the core carries little. Removing it saves a lot of mass for a small loss in stiffness. A tube with ID = 0.5·OD loses only ~6% of its torsional stiffness for 25% less mass.",
+   "look_for": [
+    "Recognises rotating bending is fully reversed, so fatigue governs",
+    "Uses a proper combined-stress criterion",
+    "Explains hollow shafts with the stress distribution"
+   ],
+   "mistakes": [
+    "Adding σ and τ directly",
+    "Forgetting keyways and shoulders (stress concentrations)"
+   ],
+   "followup": "Where on a stepped shaft would you expect a fatigue crack to start?"
+  },
+  {
+   "id": "mech-06",
+   "cat": "mechanics",
+   "companies": [
+    "tesla",
+    "meta"
+   ],
+   "diff": 2,
+   "q": "What is a stress concentration factor, and how would you reduce one on a part you're designing?",
+   "answer": "K_t = peak local stress / nominal stress, caused by a change in geometry (holes, fillets, grooves, threads, keyways). A circular hole in a wide plate in tension has K_t ≈ 3.\n\nWays to reduce it:\n- **Bigger fillet radius** at shoulders and internal corners (the biggest lever)\n- Move the feature away from high-stress regions\n- Relief grooves or undercuts that let flow lines spread gradually\n- Avoid sharp internal corners in moulded and cast parts\n- Surface treatments (shot peening, rolling threads) for fatigue\n\nFor **static** loads in ductile metals, local yielding redistributes stress, so K_t matters less. For **fatigue** and brittle materials, it matters fully (use K_f = 1 + q(K_t − 1)).",
+   "look_for": [
+    "Distinguishes static/ductile from fatigue/brittle",
+    "Gives concrete design moves, not just the definition",
+    "Mentions mesh refinement at the notch if using FEA"
+   ],
+   "mistakes": [
+    "Trusting a coarse FEA mesh at a sharp corner (the stress is mesh-dependent, theoretically infinite)",
+    "Forgetting moulded snap-fit roots are stress concentrations"
+   ],
+   "followup": "Your FEA shows the peak stress keeps rising as you refine the mesh at a sharp corner. What's going on?"
+  },
+  {
+   "id": "mech-07",
+   "cat": "mechanics",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "Walk me through how you'd do a fatigue check on a steel part that sees a cyclic load.",
+   "answer": "1. **Load history:** find mean and alternating stress, σ_m and σ_a, at the critical location (include K_f).\n2. **Endurance limit:** for steels, S_e' ≈ 0.5·UTS (up to ~700 MPa UTS). Knock it down with Marin factors: surface finish, size, load type, temperature, reliability. Real S_e is often 30–60% of S_e'.\n3. **Mean stress:** use the Goodman line, σ_a/S_e + σ_m/S_ut = 1/n. Tensile mean stress hurts; compressive helps.\n4. **Variable amplitude:** count cycles (rainflow) and sum damage with Miner's rule.\n\nAluminium has **no true endurance limit**, so you design to a finite life (e.g., 10⁷–10⁸ cycles).",
+   "look_for": [
+    "Separates mean and alternating stress",
+    "Knows endurance limit needs knock-down factors",
+    "Knows aluminium has no endurance limit"
+   ],
+   "mistakes": [
+    "Checking only static yield",
+    "Ignoring surface finish and notches",
+    "Assuming aluminium lasts forever below some stress"
+   ],
+   "followup": "How does shot peening improve fatigue life?"
+  },
+  {
+   "id": "mech-08",
+   "cat": "mechanics",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 3,
+   "sketch": "Draw a bolted joint and its joint diagram: bolt and clamped members as two springs, preload, then an external separating load.",
+   "q": "Why does bolt preload protect a bolt from fatigue? How much of an external load does the bolt actually see?",
+   "answer": "Model the bolt and the clamped members as springs in parallel once preloaded. An external separating load P is shared:\n- Bolt sees ΔF_b = C·P, where **C = k_b / (k_b + k_m)**\n- Members see the rest, (1 − C)·P, as reduced clamp force\n\nClamped members are usually much stiffer than the bolt, so C ≈ 0.2–0.3. The bolt only sees a **small fraction of the cyclic load**, which keeps its alternating stress low. That's why a properly preloaded bolt rarely fails in fatigue.\n\nIt also explains failures: if preload is lost (gasket creep, embedding, vibration loosening), the joint separates, the bolt sees the full load, and it fatigues fast. Typical preload is ~75% of proof load for reusable joints.",
+   "look_for": [
+    "Uses the stiffness ratio correctly",
+    "Links loss of preload to failure modes",
+    "Mentions ways to keep preload (torque-angle, washers, thread locker, longer grip)"
+   ],
+   "mistakes": [
+    "Thinking the bolt sees the full external load",
+    "Torque-only tightening with no thought to friction scatter (±25% preload)"
+   ],
+   "followup": "A gearcase cover joint has a gasket. How does that change the stiffness ratio and the risk?"
+  },
+  {
+   "id": "mech-09",
+   "cat": "mechanics",
+   "companies": [],
+   "diff": 1,
+   "q": "When do you use von Mises, Tresca or maximum normal stress as a failure criterion?",
+   "answer": "- **Von Mises** (distortion energy): ductile metals. It matches test data best and is the FEA default. σ_vm = √(σ₁² + σ₂² + σ₃² − σ₁σ₂ − σ₂σ₃ − σ₃σ₁) in principal stresses.\n- **Tresca** (max shear): ductile metals, ~15% more conservative than von Mises in pure shear. Easy to do by hand.\n- **Max normal stress, or Mohr–Coulomb:** brittle materials (cast iron, ceramics, glass, some filled plastics), which fail on tension and are much stronger in compression.\n\nIn every case, compare to the right strength: yield for ductile parts, ultimate for brittle ones.",
+   "look_for": [
+    "Ties the criterion to material ductility",
+    "Knows von Mises is unsigned, so it hides tension vs compression"
+   ],
+   "mistakes": [
+    "Reporting von Mises for a brittle cast part",
+    "Forgetting von Mises is always positive, so you can't tell tension from compression"
+   ],
+   "followup": "Your FEA shows high von Mises in a cast aluminium part. What else would you plot?"
+  },
+  {
+   "id": "mech-10",
+   "cat": "mechanics",
+   "companies": [],
+   "diff": 2,
+   "sketch": "Draw Mohr's circle for σx = 80 MPa, σy = 20 MPa, τxy = 40 MPa.",
+   "q": "Given σx = 80 MPa, σy = 20 MPa and τxy = 40 MPa, find the principal stresses and the maximum in-plane shear stress.",
+   "answer": "**Centre:** (σx + σy)/2 = 50 MPa.\n**Radius:** R = √(((σx − σy)/2)² + τ²) = √(30² + 40²) = **50 MPa**.\n\n- σ₁ = 50 + 50 = **100 MPa**\n- σ₂ = 50 − 50 = **0 MPa**\n- τ_max (in-plane) = R = **50 MPa**\n\nPrincipal angle: tan 2θ = 2τ / (σx − σy) = 80/60, so 2θ ≈ 53°, θ ≈ 26.6°.",
+   "look_for": [
+    "Quick and clean construction",
+    "Can explain what the circle means physically"
+   ],
+   "mistakes": [
+    "Forgetting 2θ on the circle means θ in real life",
+    "Using the wrong sign convention for shear"
+   ],
+   "followup": "What is the absolute max shear stress if σ₃ = 0 out of plane? (Still 50 MPa here, since σ₂ = 0.)"
+  },
+  {
+   "id": "mech-11",
+   "cat": "mechanics",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "A 2 kg sensor bracket acts like a spring with k = 50 kN/m. What's its natural frequency, and why should you care?",
+   "answer": "ω_n = √(k/m) = √(50,000/2) ≈ 158 rad/s, so f_n = ω_n / 2π ≈ **25 Hz**.\n\nThat is low. Vehicle and drivetrain excitation (road input, motor orders, gear mesh harmonics) can sit right there, and a bracket that resonates amplifies vibration, fatigues fast, and blurs a camera image.\n\nRules of thumb: keep the first mode **above about 2× the highest significant excitation** (some teams use √2 as the bare minimum). To raise f_n, **add stiffness** (gussets, shorter cantilever, better mounting) or **remove mass**. Frequency scales with √(k/m), so doubling stiffness only raises it ~41%.",
+   "look_for": [
+    "Correct numbers with units",
+    "Connects f_n to actual excitation sources",
+    "Knows the √ scaling, so stiffness gains are expensive"
+   ],
+   "mistakes": [
+    "Confusing rad/s and Hz",
+    "Adding damping as the first fix instead of moving the frequency"
+   ],
+   "followup": "How would you measure the bracket's natural frequency on the bench? (Tap test with an accelerometer, or a shaker sweep.)"
+  },
+  {
+   "id": "mech-12",
+   "cat": "mechanics",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "A steel bar is fixed between two rigid walls and heated by 50 °C. What stress develops? What's the real-world version of this problem in a drive unit?",
+   "answer": "Free expansion would be αΔT·L. The walls prevent it, so the strain shows up as stress:\n**σ = E·α·ΔT** = 200 GPa × 12×10⁻⁶/°C × 50 °C ≈ **120 MPa** (compressive).\n\nIndependent of length. It's enough to matter, and slender bars may buckle before they yield.\n\n**Drive unit version:** an **aluminium housing** (α ≈ 23×10⁻⁶) holding **steel bearings and shafts** (α ≈ 12×10⁻⁶). As it heats, the housing bore grows faster than the bearing outer ring, so a press fit loosens and bearing preload changes. Designers handle it with interference that still holds hot, steel sleeves, or preload schemes that tolerate the change.",
+   "look_for": [
+    "Gets it from strain compatibility",
+    "Spots CTE mismatch as the real design problem",
+    "Offers mitigation"
+   ],
+   "mistakes": [
+    "Making stress depend on length",
+    "Forgetting thermal effects on fits and preload"
+   ],
+   "followup": "How would you set the interference so the bearing still holds at 120 °C but isn't overstressed at −40 °C?"
+  },
+  {
+   "id": "mech-13",
+   "cat": "mechanics",
+   "companies": [
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "A sealed electronics box on a field robot dissipates 20 W and sits in the sun. Roughly how hot does it get inside?",
+   "answer": "Two heat loads: internal 20 W plus **solar**, ~1000 W/m² peak. A 0.3 × 0.2 × 0.15 m box shows ~0.06 m² to the sun. With an absorptivity of 0.5, that's ~30 W of solar gain. Total ≈ 50 W.\n\nSealed means no airflow inside, so heat leaves only through the walls by natural convection and radiation. Combined h ≈ 10 W/m²K, and total area ≈ 0.27 m², gives hA ≈ 2.7 W/K.\n\n**ΔT ≈ 50 / 2.7 ≈ 18 °C** above ambient at the skin. With 40 °C ambient in a Central Valley summer, the wall runs ~58 °C, and parts inside run hotter still.\n\nFixes: light colour or a sunshade (cut absorptivity), conduct heat to a metal wall or the chassis, external fins, and pick parts rated for 85 °C.",
+   "look_for": [
+    "Remembers solar load (often bigger than the electronics)",
+    "Builds a simple resistance model and gets a number",
+    "Offers design fixes, not just analysis"
+   ],
+   "mistakes": [
+    "Ignoring the sun",
+    "Adding vents to a sealed box (breaks the IP rating)"
+   ],
+   "followup": "How would you validate this estimate before field deployment?"
+  },
+  {
+   "id": "mech-14",
+   "cat": "mechanics",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "You double the diameter of an oil line at the same flow rate. What happens to the pressure drop?",
+   "answer": "**Laminar flow** (Re < ~2300, typical for viscous oil in small lines): Hagen–Poiseuille, Δp = 128μLQ / πD⁴. Doubling D cuts Δp by **16×**.\n\n**Turbulent flow:** Darcy–Weisbach, Δp = f(L/D)(ρV²/2). At the same Q, V ∝ 1/D², so Δp ∝ ~1/D⁵ (f changes a bit). Doubling D cuts Δp by **~30×**.\n\nCheck which regime you're in first: Re = ρVD/μ. Cold oil is far more viscous than warm oil, so a lubrication circuit can be laminar on a cold start and needs a lot more pump pressure then.",
+   "look_for": [
+    "Checks Reynolds number first",
+    "Knows the strong D dependence",
+    "Thinks about temperature-dependent viscosity"
+   ],
+   "mistakes": [
+    "Using the turbulent formula for viscous oil",
+    "Forgetting the flow regime can change with temperature"
+   ],
+   "followup": "Where else in a drivetrain do viscous losses show up? (Gear churning, bearing drag.)"
+  },
+  {
+   "id": "mech-15",
+   "cat": "mechanics",
+   "companies": [],
+   "diff": 1,
+   "q": "State Bernoulli's equation and its assumptions. Give an example where using it would be wrong.",
+   "answer": "Along a streamline: p + ½ρV² + ρgh = constant.\n\nAssumptions: **steady, incompressible, inviscid** (no friction losses), along a streamline, no pumps or turbines in between.\n\nIt's wrong for:\n- Long pipes with real friction losses (add a head-loss term, the extended energy equation)\n- High-speed gas flow (Mach > ~0.3, compressibility matters)\n- Across a pump or fan\n- Flow through a sudden expansion or a valve (major turbulence losses)",
+   "look_for": [
+    "Lists assumptions without prompting",
+    "Knows the extended energy equation"
+   ],
+   "mistakes": [
+    "Using it across a pump",
+    "Ignoring friction in long lines"
+   ],
+   "followup": "How does a venturi flowmeter use Bernoulli?"
+  },
+  {
+   "id": "mech-16",
+   "cat": "mechanics",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "A 200 kW drive unit runs at 95% efficiency. How much heat must the oil carry away, and what oil flow do you need for a 10 °C temperature rise?",
+   "answer": "Losses = 5% × 200 kW = **10 kW** of heat (gear mesh, bearings, churning, plus motor losses if it's an integrated unit).\n\nEnergy balance: Q = ṁ·c_p·ΔT. Transmission oil has c_p ≈ 2 kJ/kg·K:\nṁ = 10,000 / (2000 × 10) = **0.5 kg/s**. With ρ ≈ 850 kg/m³, that's ≈ 0.6 L/s ≈ **35 L/min**.\n\nThat's at peak power. Average driving power is much lower, so in practice you'd size for a realistic sustained case, then check that peak stays within the temperature limits thanks to thermal mass.",
+   "look_for": [
+    "Turns efficiency into heat immediately",
+    "Correct energy balance with sensible c_p",
+    "Distinguishes peak from continuous"
+   ],
+   "mistakes": [
+    "Using water's c_p for oil (2× off)",
+    "Sizing the cooling system for peak power continuously"
+   ],
+   "followup": "How would you remove that heat from the oil? (Oil-to-coolant heat exchanger.)"
+  },
+  {
+   "id": "mech-17",
+   "cat": "mechanics",
+   "companies": [
+    "meta",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "When can you treat a part as a single temperature (lumped capacitance)? Give a use case.",
+   "answer": "When the **Biot number** Bi = hL_c/k < ~0.1 (L_c = volume / surface area). Then internal conduction is fast compared with surface convection, and temperature is nearly uniform.\n\nThen: T(t) − T∞ = (T₀ − T∞)·e^(−t/τ), with τ = ρVc_p / hA.\n\nUse case: how fast a small aluminium heat spreader or a metal sensor housing heats up after power-on, or how long a headset frame takes to reach skin-temperature limits. Aluminium parts in air almost always pass the Bi check. Plastics and thick parts often don't.",
+   "look_for": [
+    "Knows the criterion and the time constant",
+    "Uses it as a quick estimate before FEA"
+   ],
+   "mistakes": [
+    "Applying it to a thick plastic part with low k"
+   ],
+   "followup": "What is the time constant telling you physically?"
+  },
+  {
+   "id": "mech-18",
+   "cat": "mechanics",
+   "companies": [],
+   "diff": 1,
+   "q": "Walk me through a stress-strain curve for a ductile metal. What do the regions and key points mean for design?",
+   "answer": "- **Linear elastic region:** slope = Young's modulus E (stiffness). Unloading returns to zero.\n- **Yield strength** (0.2% offset): onset of permanent deformation. The usual design limit.\n- **Strain hardening** up to the **ultimate tensile strength** (peak engineering stress).\n- **Necking** then fracture. Elongation at break measures ductility.\n- **Area under the curve** = toughness (energy absorbed).\n\nDesign takeaways: stiffness comes from E, which barely changes across alloys of the same base metal. Strength comes from alloy and heat treatment. Ductility gives warning before failure and tolerates stress concentrations.",
+   "look_for": [
+    "Separates stiffness from strength",
+    "Knows heat treatment changes strength, not E"
+   ],
+   "mistakes": [
+    "Saying a stronger steel is stiffer"
+   ],
+   "followup": "What changes on the curve for a brittle material, or for a polymer near its glass transition?"
+  },
+  {
+   "id": "mech-19",
+   "cat": "mechanics",
+   "companies": [],
+   "diff": 1,
+   "sketch": "Draw the shear and bending moment diagrams for a simply supported beam of length L with a point load P at mid-span.",
+   "q": "Simply supported beam, length L, point load P at mid-span: shear and moment diagrams, and maximum moment and deflection?",
+   "answer": "Reactions: P/2 at each end.\n**Shear:** +P/2 from the left support to mid-span, then jumps to −P/2.\n**Moment:** triangular, zero at the supports, **M_max = PL/4** at mid-span.\n**Deflection:** δ_max = PL³ / 48EI at mid-span.\n\nCompare with a cantilever of the same length loaded at the tip: M = PL, δ = PL³/3EI, so 16× the deflection. Support conditions matter as much as the section.",
+   "look_for": [
+    "Reactions first, by statics",
+    "Moment is the integral of shear",
+    "Fast with standard results"
+   ],
+   "mistakes": [
+    "Sign errors at the jump",
+    "Mixing up 48 and 384 (uniform load is 5wL⁴/384EI)"
+   ],
+   "followup": "Where would you put a hole in this beam if you had to drill one?"
+  },
+  {
+   "id": "mech-20",
+   "cat": "mechanics",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "How do you choose a factor of safety? Would you use the same one for a test fixture and a production part?",
+   "answer": "The factor of safety covers what you **don't know**: load uncertainty, material scatter, analysis simplifications, manufacturing defects, and the consequences of failure.\n\nRough ranges:\n- Well-known loads and materials, tested parts: 1.25–1.5 (aerospace, with heavy testing)\n- General machine design: 2–3 on yield\n- Uncertain loads, brittle materials, or safety-critical with people nearby: 3–4+\n\nA **test fixture** must not fail or deflect enough to corrupt the data, so it's often designed for stiffness, which gives a high factor of safety on strength for free. A **production part** is optimised for mass and cost, so you use a lower, justified factor and back it with validation testing.\n\nAlways state what the factor is relative to (yield, ultimate, buckling, fatigue).",
+   "look_for": [
+    "Explains what the factor of safety is for",
+    "Differentiates by consequence and uncertainty",
+    "Says what it's measured against"
+   ],
+   "mistakes": [
+    "Picking a number without justification",
+    "Stacking conservative assumptions and then a big factor on top (over-design)"
+   ],
+   "followup": "You used a factor of safety of 2 on yield at TRIUMF. How did you justify it?"
+  },
+  {
+   "id": "mech-21",
+   "cat": "mechanics",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 3,
+   "q": "Why do gear teeth and bearings fail from contact (Hertzian) stress, and how does that failure look?",
+   "answer": "Two curved surfaces touch on a tiny line or point, so contact stress is very high (often 1–2 GPa in hardened gears and bearings). The **peak shear stress sits just below the surface**, not at it.\n\nRepeated cycling initiates subsurface cracks that grow up and release flakes: **pitting and spalling** (rolling contact fatigue). Signs include noise, vibration and metal particles in the oil.\n\nDesign levers: case hardening (carburising) for a hard surface and a tough core, good surface finish, enough lubricant film (viscosity, temperature), crowning to avoid edge loading, and larger radii. Contact stress grows only with √(load), so it's very sensitive to misalignment, which concentrates load.",
+   "look_for": [
+    "Knows the subsurface shear peak",
+    "Names pitting/spalling and how it's detected",
+    "Connects to lubrication and alignment"
+   ],
+   "mistakes": [
+    "Treating it as tooth bending fatigue (a separate failure mode at the root)"
+   ],
+   "followup": "How would housing deflection under load affect gear contact?"
+  },
+  {
+   "id": "mech-22",
+   "cat": "mechanics",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 3,
+   "q": "How would you size a press fit between a steel bearing and an aluminium housing?",
+   "answer": "1. **Retention need:** the fit must transmit or resist load (no creep of the outer ring), across the whole temperature range.\n2. **Interface pressure from interference δ** (thick-walled cylinders / Lamé): p = δ / [ (R/E_o)((R_o² + R²)/(R_o² − R²) + ν_o) + (R/E_i)((R² + R_i²)/(R² − R_i²) − ν_i) ].\n3. **Retention:** axial force ≈ μ·p·(2πR·L), torque ≈ that × R.\n4. **Stress check:** hoop stress in the housing (hub) mustn't yield, especially at the cold extreme where aluminium shrinks onto the steel.\n5. **Temperature:** aluminium expands ~2× faster than steel, so interference **drops when hot**. Size min interference for the hot case and check max stress for the cold case.\n6. **Tolerances:** use ISO fits (e.g., N7 or P7 housing) and check the worst-case min/max.\n\nAlso check that the interference doesn't shrink the bearing's internal clearance too much.",
+   "look_for": [
+    "Hot and cold cases with CTE mismatch",
+    "Tolerance band to min/max interference",
+    "Bearing clearance reduction"
+   ],
+   "mistakes": [
+    "Sizing at room temperature only",
+    "Forgetting tolerances give a range of interference"
+   ],
+   "followup": "How would you assemble it? (Heat the housing, or freeze the bearing.)"
+  },
+  {
+   "id": "dfm-01",
+   "cat": "dfm",
+   "companies": [
+    "meta"
+   ],
+   "diff": 1,
+   "sketch": "Sketch the cross-section of a moulded wall with a rib. Label wall thickness t, rib thickness, rib height and the base radius.",
+   "q": "What wall thickness and rib rules do you follow for an injection-moulded plastic part, and what goes wrong if you ignore them?",
+   "answer": "- **Uniform walls**, typically 1.5–3 mm for most engineering plastics. Thick sections cool slowly, causing **sink marks, voids and warp**, and they lengthen cycle time (cooling time ∝ t²).\n- **Transitions:** change thickness gradually (about 3:1 taper), never in a step.\n- **Ribs** for stiffness instead of thicker walls: rib thickness **50–60% of the wall** (less for cosmetic surfaces), height ≤ ~3× wall, spacing ≥ 2× wall, draft on the rib, and a radius of ~0.25–0.5t at the base.\n- **Core out** thick features (bosses, solid blocks).\n\nIgnore them and you get sink on the cosmetic side, warped parts that won't assemble, and long cycle times.",
+   "look_for": [
+    "Knows the ratios, not just 'keep walls uniform'",
+    "Explains why: differential cooling and shrinkage",
+    "Mentions cycle-time cost"
+   ],
+   "mistakes": [
+    "Thickening a wall to add stiffness",
+    "Full-thickness ribs behind a cosmetic face"
+   ],
+   "followup": "How would you make a part stiffer without thickening walls? (Ribs, corrugation, a higher-modulus or glass-filled resin, better boundary conditions.)"
+  },
+  {
+   "id": "dfm-02",
+   "cat": "dfm",
+   "companies": [
+    "meta"
+   ],
+   "diff": 1,
+   "q": "Why do moulded and cast parts need draft, and how much do you add?",
+   "answer": "Draft lets the part release from the tool without dragging, scuffing or sticking. Plastic shrinks onto cores, so cores need it most.\n\nRules of thumb:\n- Plastics: **1–2°** typical, 0.5° minimum on polished surfaces\n- Textured surfaces: add about **1° per 0.025 mm (0.001\") of texture depth**\n- Die-cast aluminium: ~1–3°, more on inside walls\n- Deep features need more\n\nDraft changes dimensions with depth, so call out where a dimension applies (at the parting line or the top). Check that draft doesn't break a fit or a sealing face.",
+   "look_for": [
+    "Reason (release, cores, shrinkage)",
+    "Texture rule",
+    "Awareness that draft affects fits"
+   ],
+   "mistakes": [
+    "Zero draft on a textured cosmetic face",
+    "Forgetting draft on ribs and bosses"
+   ],
+   "followup": "Which way would you draft a wall that has a snap-fit hook on it?"
+  },
+  {
+   "id": "dfm-03",
+   "cat": "dfm",
+   "companies": [
+    "meta"
+   ],
+   "slot": "company",
+   "diff": 2,
+   "q": "(Meta, AR hardware) Your moulded frame needs a snap-fit hook that's an undercut. How can the tool make it, and what does each option cost?",
+   "answer": "Options, cheapest tool first:\n- **Pass-through core / shut-off:** a hole through the wall behind the hook lets a straight-pull core form the undercut. No moving parts in the tool, but it leaves a window in the part (a cosmetic and sealing problem in a headset).\n- **Bump-off:** for shallow undercuts in flexible resins, the part flexes off the core. Only works for small undercuts and ductile materials.\n- **Lifter:** an angled core that moves sideways as the part ejects. Moderate cost, good for internal hooks.\n- **Side action (slide/cam):** for external undercuts. Adds tool cost, size and maintenance, and leaves a witness line.\n\nFor a cosmetic consumer part, I'd first try to **reorient the hook** in the pull direction, then a lifter. Each action adds cost (often thousands to tens of thousands of dollars per action) and a risk of flash.",
+   "look_for": [
+    "Knows several mechanisms and their trade-offs",
+    "Thinks about cosmetics and sealing",
+    "Tries to design the undercut away first"
+   ],
+   "mistakes": [
+    "Designing undercuts without talking to the toolmaker",
+    "Forgetting each action leaves a witness or parting line"
+   ],
+   "followup": "How would you hide a parting line on a visible surface of a pair of glasses?"
+  },
+  {
+   "id": "dfm-04",
+   "cat": "dfm",
+   "companies": [
+    "meta",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "How do you design a screw boss in a moulded plastic housing?",
+   "answer": "- **Boss OD ≈ 2–2.5× screw diameter**. Wall of the boss ≤ ~60% of the nominal wall to avoid sink.\n- **Core the boss** to the hole depth. Don't leave it solid.\n- **Tie it to walls with ribs or gussets** rather than standing it free, and don't merge it into a wall as one thick mass.\n- Use **thread-forming screws** made for plastics (e.g., 30° thread profiles). Pilot hole per the screw maker's chart.\n- Add a lead-in counterbore so the boss doesn't crack at the top, and put a radius at the base.\n- For repeated service, use **heat-set or moulded-in brass inserts** instead of threads in plastic.\n- Watch **creep and stress relaxation**: clamp load drops over time, especially when hot.",
+   "look_for": [
+    "Proportions and coring",
+    "Inserts for serviceability",
+    "Creep awareness"
+   ],
+   "mistakes": [
+    "Solid bosses that sink on the cosmetic side",
+    "Machine screws threaded straight into plastic"
+   ],
+   "followup": "The boss cracks during drop testing. What do you change?"
+  },
+  {
+   "id": "dfm-05",
+   "cat": "dfm",
+   "companies": [],
+   "diff": 2,
+   "q": "What are weld (knit) lines in injection moulding, and how do gate location decisions affect a part?",
+   "answer": "A weld line forms where two flow fronts meet, for example around a hole or from two gates. The polymer chains don't fully entangle, so the line is **weaker (often 10–50% loss, worse with glass fill)** and can be visible.\n\nGate placement affects:\n- Where weld lines land: keep them away from snap-fit roots, bosses and high-stress zones\n- **Fill balance** and short shots\n- Fibre orientation, and so stiffness and warp direction\n- Cosmetics (gate vestige location)\n- Packing: gate into the thickest section so it packs out\n\nI'd run a mould-flow simulation and review it with the moulder before locking the gate.",
+   "look_for": [
+    "Mechanism and strength impact",
+    "Design rules for placement",
+    "Uses mould-flow and the supplier"
+   ],
+   "mistakes": [
+    "Weld line right at a latch root",
+    "Gating into a thin section"
+   ],
+   "followup": "How would you test whether a weld line is a problem?"
+  },
+  {
+   "id": "dfm-06",
+   "cat": "dfm",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 1,
+   "sketch": "Sketch a sheet-metal bracket with one bend, a hole near the bend and a bend relief. Dimension the hole-to-bend distance.",
+   "q": "What are the key DFM rules for a sheet-metal bracket?",
+   "answer": "- **Inside bend radius ≥ material thickness t** (more for harder alloys like 6061-T6, which crack; prefer 5052 for bent aluminium).\n- **Holes ≥ ~2.5t + R from a bend**, or they distort into ovals.\n- **Bend reliefs** where a bend meets an edge, to stop tearing.\n- **Minimum flange length** ≈ 4t, so the brake can grip it.\n- Hole diameter ≥ t for punching.\n- Keep bend radii and directions consistent to cut tooling and setups.\n- Flat pattern uses the **K-factor** (~0.3–0.5) to place the neutral axis.\n- Grain direction: bend across the grain where possible.\n- Tolerance: bends hold about ±0.25 mm and ±1°, much looser than machining, so put critical features on the same face.",
+   "look_for": [
+    "Actual numbers",
+    "Knows which alloys bend well",
+    "Tolerance reality of bent parts"
+   ],
+   "mistakes": [
+    "6061-T6 with a sharp bend",
+    "Tight tolerances across multiple bends"
+   ],
+   "followup": "Why might you choose a bent bracket over a machined one for a fixture?"
+  },
+  {
+   "id": "dfm-07",
+   "cat": "dfm",
+   "companies": [
+    "tesla",
+    "zipline",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "You need a 6061 aluminium bracket. At 10, 1,000 and 100,000 parts, how might you make it, and why?",
+   "answer": "- **10 parts:** CNC machine from plate, or waterjet + simple machining. No tooling; high per-part cost, fast turnaround, easy to change.\n- **1,000 parts:** depends on geometry. Sheet metal (laser + brake) if it can be bent; extrusion + machining if it has a constant section; CNC still possible. Consider a soft-tooled casting.\n- **100,000 parts:** **die casting** (tooling ~$50k–$200k+, then cheap parts) or a **stamping** with progressive dies. Tooling is amortised over volume, and design must follow the process rules (draft, uniform walls).\n\nThe decision is a **break-even** on tooling vs. piece price, plus lead time, tolerance needs and how likely the design is to change.",
+   "look_for": [
+    "Thinks in tooling cost vs. piece price",
+    "Mentions design-change risk",
+    "Process-specific geometry rules"
+   ],
+   "mistakes": [
+    "One process for every volume",
+    "Ignoring lead time for tooling"
+   ],
+   "followup": "How would the design itself change between the 10-part and 100,000-part versions?"
+  },
+  {
+   "id": "dfm-08",
+   "cat": "dfm",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 1,
+   "q": "What makes a part expensive to CNC machine? Name the DFM rules you follow.",
+   "answer": "- **Sharp internal corners:** impossible. Internal radii must be ≥ tool radius; make them a bit larger than a standard cutter (e.g., R3.2 for a 6 mm tool) so it doesn't stall in the corner.\n- **Deep pockets:** depth > ~4× tool diameter needs long, slow tools.\n- **Thin walls:** chatter and distortion below ~1 mm in aluminium.\n- **Many setups:** every re-fixture costs time and accuracy. Put features on as few faces as possible.\n- **Tight tolerances everywhere:** use the general tolerance and tighten only functional features.\n- **Non-standard holes and threads:** use standard drill and tap sizes, and limit thread depth to ~1.5–2× diameter.\n- **Material:** 6061 machines well; stainless and titanium are slow.",
+   "look_for": [
+    "Concrete rules",
+    "Understands setups and tolerances drive cost"
+   ],
+   "mistakes": [
+    "Square internal pocket corners",
+    "±0.01 mm on every dimension"
+   ],
+   "followup": "How would you redesign a part that needs 5 setups?"
+  },
+  {
+   "id": "dfm-09",
+   "cat": "dfm",
+   "companies": [
+    "tesla"
+   ],
+   "slot": "company",
+   "diff": 2,
+   "q": "(Tesla, Drive Systems) What do you need to think about when designing an aluminium die-cast gearcase?",
+   "answer": "- **Uniform walls with ribs** for stiffness: thick sections cause shrinkage porosity.\n- **Draft** on all walls in the pull direction (~1–2°, more inside).\n- **Porosity:** gas and shrinkage porosity can leak oil. Keep machined sealing faces away from thick sections, specify porosity limits by zone, and plan for vacuum impregnation if needed.\n- **Machining stock** on bearing bores, sealing faces and mounting pads, and good datum features that survive casting variation.\n- **Stiffness for gear mesh:** housing deflection under load misaligns gears, causing noise and contact wear. Ribs around bearing bores matter.\n- **NVH:** ribbing to keep housing modes away from gear mesh frequencies.\n- **Thermal:** aluminium (α ≈ 23 ppm/°C) vs steel bearings (≈ 12 ppm/°C). Bearing fits change with temperature.\n- Ejector-pin locations and gate/overflow placement agreed with the foundry.",
+   "look_for": [
+    "Porosity vs sealing",
+    "Stiffness for gear alignment and NVH",
+    "Datum strategy for machining a casting"
+   ],
+   "mistakes": [
+    "Treating it like a machined part",
+    "Ignoring CTE mismatch at bearing bores"
+   ],
+   "followup": "How would you test that a gearcase doesn't leak? (Pressure decay or helium leak test.)"
+  },
+  {
+   "id": "dfm-10",
+   "cat": "dfm",
+   "companies": [
+    "tesla"
+   ],
+   "slot": "company",
+   "diff": 2,
+   "q": "(Tesla) Tesla uses large single-piece castings (gigacasting) for body structure. What are the engineering trade-offs?",
+   "answer": "**Benefits:**\n- Replaces dozens of stamped and welded parts with one, cutting assembly steps, robots, floor space and joints that vary\n- Better dimensional consistency and fewer tolerance stacks\n- Lower mass in some cases\n\n**Costs and risks:**\n- Huge tooling and press investment (thousands of tonnes clamp force)\n- Hard to change the design late; a tool change is slow\n- **Repairability:** a damaged casting may not be fixable\n- Needs alloys that reach strength and ductility **without heat treatment** (which would warp a huge part)\n- Porosity and defects on a much bigger part; one defect scraps the whole casting\n\nIt's a first-principles move: question the assumption that a body must be many stampings, then attack part count and process steps.",
+   "look_for": [
+    "Balanced view",
+    "Ties it to part count and process steps",
+    "Knows the alloy/heat-treat issue"
+   ],
+   "mistakes": [
+    "Only listing benefits",
+    "Not knowing why heat treatment is avoided"
+   ],
+   "followup": "How would you apply 'delete the part' thinking to a fixture you're designing?"
+  },
+  {
+   "id": "dfm-11",
+   "cat": "dfm",
+   "companies": [
+    "zipline",
+    "tesla"
+   ],
+   "diff": 1,
+   "q": "What is design for assembly (DFA)? Give the main rules.",
+   "answer": "Designing so the product is fast, cheap and hard to assemble wrong.\n\n- **Cut part count.** For each part ask (Boothroyd–Dewhurst): does it move relative to others, does it need a different material, must it come apart for service? If none, merge it.\n- **Fewer, common fasteners**, or snap fits and features instead of screws.\n- **Self-locating** parts with chamfers, lead-ins and pilots.\n- **Poka-yoke:** asymmetric features so a part only goes one way.\n- **Top-down, single-direction assembly.** Don't flip the part.\n- Easy to grasp; avoid tangling and flexible parts.\n- Access for tools and hands.",
+   "look_for": [
+    "Part-count questions",
+    "Poka-yoke",
+    "Ties to cost and quality"
+   ],
+   "mistakes": [
+    "Only thinking about the parts, not the assembly sequence"
+   ],
+   "followup": "How did you apply DFA in your hybrid connector housing concept?"
+  },
+  {
+   "id": "dfm-12",
+   "cat": "dfm",
+   "companies": [
+    "zipline"
+   ],
+   "slot": "company",
+   "diff": 2,
+   "q": "(Zipline, production equipment) Design a fixture for an operator to press a bearing into a motor housing. What features would it have?",
+   "answer": "- **Locate the housing** with a 3-2-1 scheme on its functional datums (the features the bearing bore is toleranced to), not cosmetic faces.\n- **Poka-yoke:** keyed nest so the housing only loads one way; part-present sensor.\n- **Press:** arbor press or servo press that pushes on the **outer ring only** (pushing through the balls brinells the raceways). A piloted press tool keeps the bearing square.\n- **Hard stop** sets the final depth, or a servo press with force–displacement monitoring to catch a cocked bearing or wrong fit.\n- **Ergonomics:** working height, low force, two-hand control or light curtain for guarding.\n- **Data:** log press force curves per serial number.\n- **Maintainability:** hardened, replaceable wear parts; easy changeover.\n- Accept it with a study: measure squareness and depth on a sample and check the process capability (Cpk).",
+   "look_for": [
+    "Datum-based location",
+    "Press on the right ring",
+    "Error-proofing, guarding and data",
+    "How you'd validate it"
+   ],
+   "mistakes": [
+    "Pressing through the rolling elements",
+    "No way to detect a bad press"
+   ],
+   "followup": "How would you use the force–displacement curve to detect a bad press?"
+  },
+  {
+   "id": "dfm-13",
+   "cat": "dfm",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 1,
+   "q": "You need a 12 mm steel plate fixture with holes and slots in a few days. Waterjet, laser, plasma or CNC mill: which, and why?",
+   "answer": "- **Waterjet:** cuts almost anything (steel, aluminium, composites) with **no heat-affected zone**, so no hardening or warping. Edge taper and ±0.1–0.2 mm accuracy. Great for profiles in thick plate. Slower.\n- **Laser:** fast and accurate on thin–medium sheet, small HAZ. Thick plate is slower and edges can harden.\n- **Plasma:** fast and cheap on thick steel, but rough edges, big HAZ and poor accuracy.\n- **CNC mill:** best accuracy, flatness and real tolerances, but slow for profiles.\n\nFor a 12 mm fixture plate: **waterjet the profile**, then **mill or ream the critical holes** (dowel holes, datum surfaces) to final tolerance. Fast and accurate where it matters.",
+   "look_for": [
+    "Knows HAZ and accuracy differences",
+    "Hybrid approach: rough by waterjet, finish critical features"
+   ],
+   "mistakes": [
+    "Relying on waterjet holes for dowel-pin fits"
+   ],
+   "followup": "What tolerance would you put on a dowel-pin hole, and how would you make it?"
+  },
+  {
+   "id": "dfm-14",
+   "cat": "dfm",
+   "companies": [
+    "meta",
+    "bonsai"
+   ],
+   "diff": 1,
+   "q": "How do you design parts for FDM 3D printing, and when would you choose SLA, SLS or MJF instead?",
+   "answer": "**FDM design rules:**\n- Strength is **anisotropic**: layers are weakest in Z, so orient so loads run along the layers.\n- Avoid overhangs beyond ~45° or plan supports.\n- Clearance for fits: ~0.2–0.4 mm per side depending on the printer. Print a test coupon.\n- Holes print undersize; ream or drill critical ones.\n- Use heat-set inserts for threads; replace sliding plastic-on-plastic with steel rods or bushings where friction matters.\n\n**Other processes:**\n- **SLA:** fine detail, smooth surface, good for cosmetic models and small features. Brittle-ish resins.\n- **SLS / MJF:** nylon, near-isotropic, no supports, good for functional parts and snap fits.\n- **Metal (DMLS):** complex metal parts, expensive.",
+   "look_for": [
+    "Anisotropy and orientation",
+    "Real clearances",
+    "Picks a process by need"
+   ],
+   "mistakes": [
+    "Loading FDM parts across layer lines",
+    "Designing to zero clearance"
+   ],
+   "followup": "In your gripper, which parts did you design around FDM's limits?"
+  },
+  {
+   "id": "gdt-01",
+   "cat": "gdt",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 1,
+   "sketch": "Sketch a rectangular block and show the 3-2-1 contact points for the primary, secondary and tertiary datums.",
+   "q": "How do you choose datums for a part?",
+   "answer": "Datums should come from **function**: the features that locate the part in its assembly.\n\n- **Primary (A):** the largest, most stable mating surface. Removes 3 degrees of freedom (3 points of contact).\n- **Secondary (B):** removes 2 more. Often a hole or edge that locates in-plane.\n- **Tertiary (C):** the last 1. Often a second hole, slot or edge for rotation.\n\nGood datums are functional, accessible for inspection and **repeatable to fixture**. The same scheme should flow from design to machining to inspection, so everyone measures the part the way it's used.",
+   "look_for": [
+    "Function-first choice",
+    "3-2-1 and degrees of freedom",
+    "Manufacturing and inspection repeatability"
+   ],
+   "mistakes": [
+    "Picking a datum because it's convenient in CAD",
+    "Using a cosmetic or rough cast surface as primary"
+   ],
+   "followup": "How would you datum a die-cast housing that gets machined later?"
+  },
+  {
+   "id": "gdt-02",
+   "cat": "gdt",
+   "companies": [
+    "tesla",
+    "meta"
+   ],
+   "diff": 2,
+   "q": "Why use a position tolerance instead of ± coordinate tolerances on a hole?",
+   "answer": "**± tolerances** make a **square** tolerance zone. The diagonal corners allow more error than the sides, so it doesn't match how a round pin fits a round hole.\n\n**Position** gives a **cylindrical** zone that matches function. A circle through the corners of the square has **57% more area**, so you get more usable parts with no loss of function.\n\nIt also:\n- Ties the hole to clear **datums**, so inspection is unambiguous\n- Allows **bonus tolerance** with MMC as the hole gets bigger\n- Controls orientation along the hole depth (the zone is a cylinder through the part)",
+   "look_for": [
+    "Square vs round zone and the 57%",
+    "Datum reference",
+    "Bonus tolerance"
+   ],
+   "mistakes": [
+    "Saying GD&T is just tighter tolerances"
+   ],
+   "followup": "When would you apply position at MMC vs RFS?"
+  },
+  {
+   "id": "gdt-03",
+   "cat": "gdt",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "A hole is Ø6.0–6.2 mm with a position tolerance of Ø0.1 at MMC. What position tolerance applies if the hole is made at Ø6.15?",
+   "answer": "MMC for a hole is the **smallest** size: Ø6.0. At MMC you get the stated Ø0.1.\n\nBonus = actual size − MMC = 6.15 − 6.0 = 0.15.\nAllowed position = 0.1 + 0.15 = **Ø0.25**.\n\nAt LMC (Ø6.2) it would be Ø0.3. The logic: a bigger hole still clears the mating pin with more location error, so the drawing gives that freedom back to manufacturing.\n\n**Virtual condition** (what the gauge pin is): MMC − tolerance = 6.0 − 0.1 = **Ø5.9**.",
+   "look_for": [
+    "MMC is smallest hole / largest pin",
+    "Bonus tolerance arithmetic",
+    "Virtual condition and functional gauging"
+   ],
+   "mistakes": [
+    "Taking MMC as the largest hole"
+   ],
+   "followup": "Why would you NOT use MMC on a hole that locates a dowel pin?"
+  },
+  {
+   "id": "gdt-04",
+   "cat": "gdt",
+   "companies": [
+    "tesla",
+    "zipline",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "Two plates bolt together with M6 bolts through clearance holes in both. How do you set the hole size and the position tolerance?",
+   "answer": "**Floating fastener** (clearance holes in both parts): **T = H − F**, where H is the hole MMC and F the fastener MMC.\nM6 with a Ø6.6 normal-fit clearance hole: T = 6.6 − 6.0 = **Ø0.6 position at MMC** in each part.\n\n**Fixed fastener** (one part tapped): **T = (H − F)/2** per part, so Ø0.3 each, because the tapped thread holds the bolt in place.\n\nThen check whether there's enough margin for perpendicularity and for longer threads in the tapped part (a projected tolerance zone).",
+   "look_for": [
+    "Knows both formulas",
+    "Explains why fixed fasteners halve it",
+    "Projected tolerance zone for tapped holes"
+   ],
+   "mistakes": [
+    "Using the fixed-fastener formula for clearance holes in both parts"
+   ],
+   "followup": "What's a projected tolerance zone and why does a tapped hole need one?"
+  },
+  {
+   "id": "gdt-05",
+   "cat": "gdt",
+   "companies": [
+    "tesla"
+   ],
+   "slot": "company",
+   "diff": 2,
+   "q": "(Tesla, sealing) A gearcase cover seals to the housing with a formed-in-place gasket. How would you tolerance the two sealing faces?",
+   "answer": "- **Flatness** on each sealing face (e.g., 0.05–0.1 mm over the face, set by the gasket's ability to fill gaps). Flatness doesn't need a datum.\n- **Surface finish** (Ra) within the sealant or gasket maker's range: too rough leaks, too smooth can reduce adhesion for FIPG.\n- Make the sealing face a **primary datum** on the cover if it's how the cover locates.\n- Control **bolt spacing and clamp load** so the face doesn't bow between bolts. Flatness under load matters, not just free-state flatness.\n- **Dowel pins** to locate the cover, so the gasket bead isn't sheared during assembly.\n- Watch porosity in machined faces of castings.\n\nValidate with a pressure-decay leak test and thermal cycling, since aluminium faces move with temperature.",
+   "look_for": [
+    "Flatness and finish tied to the gasket",
+    "Bolt spacing and flatness under load",
+    "Validation method"
+   ],
+   "mistakes": [
+    "Calling out parallelism to a far datum when flatness is what seals",
+    "Ignoring finish"
+   ],
+   "followup": "The joint weeps oil between two bolts after thermal cycling. What do you look at?"
+  },
+  {
+   "id": "gdt-06",
+   "cat": "gdt",
+   "companies": [
+    "tesla",
+    "meta",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "Worst-case, RSS and modified RSS stack-ups: when do you use each?",
+   "answer": "- **Worst-case:** sum all tolerances. Guarantees 100% fit, but over-designs with many contributors. Use for **safety-critical** fits, few contributors (2–3), low volume, or when you can't trust the process to be centred.\n- **RSS (root-sum-square):** √(Σtᵢ²). Assumes independent, normal, centred processes. Much tighter prediction, ~99.73% at ±3σ. Use for **high volume with capable processes** and many contributors.\n- **Modified RSS:** RSS × a correction factor (often ~1.4–1.5) to allow for processes that aren't centred or normal. A middle ground when you have **5+ contributors** but don't have process data.\n\nThe workflow: run all three, see if WC fails while RSS passes, and decide based on volume, cost of failure, and whether there's a way to absorb the overrun (float, chamfers, adjustment).",
+   "look_for": [
+    "Knows the assumptions behind RSS",
+    "Chooses based on consequences and volume",
+    "Has a plan when WC fails"
+   ],
+   "mistakes": [
+    "Using RSS with 2 contributors",
+    "Assuming process data is normal and centred without evidence"
+   ],
+   "followup": "Your worst-case overran by 0.09 mm. What would you do about it?"
+  },
+  {
+   "id": "gdt-07",
+   "cat": "gdt",
+   "companies": [
+    "tesla",
+    "zipline",
+    "bonsai"
+   ],
+   "diff": 2,
+   "sketch": "Draw the loop diagram: a housing pocket 50 ± 0.10, holding two parts of 20 ± 0.05 and 29.5 ± 0.05. Mark the gap.",
+   "q": "A housing pocket is 50 ± 0.10 mm. Inside sit two parts, 20 ± 0.05 and 29.5 ± 0.05. What's the gap, worst-case and RSS?",
+   "answer": "**Nominal gap:** 50 − 20 − 29.5 = **0.50 mm**.\n\n**Worst-case:** ±(0.10 + 0.05 + 0.05) = ±0.20, so gap is **0.30 to 0.70 mm**. Always positive: it always fits.\n\n**RSS:** ±√(0.10² + 0.05² + 0.05²) = ±√0.015 ≈ **±0.12**, so ~0.38 to 0.62 mm.\n\nHere worst-case passes, so no statistical argument is needed. Notice the housing dominates: tightening it to ±0.05 does more than tightening both parts.",
+   "look_for": [
+    "Loop with signs",
+    "Both methods",
+    "Spots the dominant contributor"
+   ],
+   "mistakes": [
+    "Sign errors in the loop",
+    "Squaring the sum instead of summing the squares"
+   ],
+   "followup": "How would you get the gap tighter without tightening any tolerance? (Change the design: a spring, a shim, or a datum that removes a contributor.)"
+  },
+  {
+   "id": "gdt-08",
+   "cat": "gdt",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 3,
+   "q": "What do Cpk and a Z-score tell you about a fit? Your stack-up says Z = 4.4: what does that mean?",
+   "answer": "**Z** = distance from the mean to the spec limit in standard deviations: Z = (limit − mean)/σ.\n**Cpk** = min(Z_upper, Z_lower) / 3. Cpk 1.33 means the nearest limit is 4σ away; Cpk 1.0 means 3σ.\n\nZ = 4.4 (one-sided) means the failure tail beyond the limit is about **5 parts per million** (~6 ppm). So a stack-up at Z = 4.4 predicts about 1 in 170,000 assemblies would interfere, assuming normal, independent contributors.\n\nCommon targets: Cpk ≥ 1.33 for normal features, ≥ 1.67 for critical ones.\n\nCaveat: that answer is only as good as the σ you assumed for each contributor. Real supplier data beats assumed ±3σ = tolerance.",
+   "look_for": [
+    "Z ↔ Cpk ↔ ppm link",
+    "States the assumptions",
+    "Wants real process data"
+   ],
+   "mistakes": [
+    "Treating Cpk as guaranteed without process data",
+    "Confusing Cp (spread only) with Cpk (spread and centring)"
+   ],
+   "followup": "How would you get real σ values for purchased parts?"
+  },
+  {
+   "id": "gdt-09",
+   "cat": "gdt",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 3,
+   "q": "How would you tolerance the bearing journals on a gear shaft? Runout, concentricity or position?",
+   "answer": "Make the two bearing journals the **datums** (a common datum axis A–B), since they define how the shaft actually spins.\n\nThen control the gear seat and other diameters with **circular runout or total runout to A–B**. Runout is easy to measure (spin it in vee blocks or between centres with a dial indicator) and captures both form and location errors that cause wobble and vibration.\n\n**Concentricity** was removed from ASME Y14.5-2018 because it needs the median points of the feature, which is hard to measure and rarely what you care about. Use runout or position instead.\n\nAdd diameter tolerances from ISO fits for the bearing seats (e.g., k5 or m5), plus a fine surface finish.",
+   "look_for": [
+    "Datum from the functional journals",
+    "Runout for rotating parts",
+    "Knows concentricity is deprecated"
+   ],
+   "mistakes": [
+    "Datuming to the shaft centres or an end face"
+   ],
+   "followup": "What's the difference between circular runout and total runout?"
+  },
+  {
+   "id": "gdt-10",
+   "cat": "gdt",
+   "companies": [
+    "meta"
+   ],
+   "diff": 2,
+   "q": "How would you tolerance the curved outer shell of a consumer device, like a pair of AR glasses?",
+   "answer": "**Profile of a surface** relative to a datum reference frame. Plus/minus coordinates don't work for freeform surfaces.\n\n- Datums on functional features: where the shell mates to the internal frame and the hinge.\n- Tight profile where it matters: mating lines and cosmetic gaps (gap and flush to the next part), lens or display interfaces.\n- Looser profile on free surfaces.\n- Measure with a CMM or 3D scan against CAD.\n\nAlso specify **gap and flush** requirements between parts, since that's what the user sees, and use cosmetic standards (A/B/C surfaces) for finish.",
+   "look_for": [
+    "Profile of surface",
+    "Gap/flush as the real requirement",
+    "Datums from mating features"
+   ],
+   "mistakes": [
+    "Tight tolerance everywhere on a freeform surface"
+   ],
+   "followup": "How would you handle warp in a thin moulded shell?"
+  },
+  {
+   "id": "gdt-11",
+   "cat": "gdt",
+   "companies": [],
+   "diff": 1,
+   "q": "How do you decide how tight a tolerance should be?",
+   "answer": "Start from **function**: what does the feature need to do, and what happens if it's off? Then work out the loosest tolerance that still works, using a stack-up.\n\n- Cost rises steeply as tolerances tighten (an extra process step, slower machining, inspection, scrap).\n- Use the **process capability** you're buying: ~±0.1 mm for moulding or sheet metal, ±0.025–0.05 mm for normal machining, finer needs grinding or reaming.\n- Apply a general tolerance block (e.g., ISO 2768-m) and only call out tight tolerances on functional features.\n- Ask the supplier what they can hold comfortably.",
+   "look_for": [
+    "Function first",
+    "Cost and process awareness",
+    "Talks to suppliers"
+   ],
+   "mistakes": [
+    "Tight tolerances to look careful",
+    "Ignoring what the process can hold"
+   ],
+   "followup": "Give an example from your drawings where you loosened a tolerance."
+  },
+  {
+   "id": "gdt-12",
+   "cat": "gdt",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "Pick ISO fits for: a sliding pin, a bearing outer ring that shouldn't creep in its housing, and a permanent press fit.",
+   "answer": "Hole-basis system (H hole):\n- **Sliding / locating pin:** H7/g6 (close running, small clearance) or H7/h6 (locating clearance).\n- **Bearing in a housing where the outer ring sees a stationary load:** H7 or J7 often works; if the load **rotates relative to the outer ring** (e.g., a hub), it needs interference: N7 or P7. Rule: the ring that rotates relative to the load direction needs an interference fit.\n- **Permanent press fit:** H7/p6 (light press), H7/s6 (heavier, heat or force to assemble).\n\nThen check the min and max interference across the tolerance band and the temperature range.",
+   "look_for": [
+    "Knows the bearing load-rotation rule",
+    "Hole-basis notation",
+    "Checks temperature"
+   ],
+   "mistakes": [
+    "Interference on both bearing rings by default (kills internal clearance)"
+   ],
+   "followup": "What happens to a bearing's internal clearance with too much interference?"
+  },
+  {
+   "id": "mat-01",
+   "cat": "materials",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "How would you pick the lightest material for a stiff beam vs. a stiff tie rod? What's a material index?",
+   "answer": "A material index combines properties so you can rank materials for one job (Ashby method).\n\n- **Tie in tension, stiffness-limited, minimum mass:** maximise **E/ρ**. Steel, aluminium and titanium are all ~25 GPa/(g/cc), so they're nearly equal. CFRP is much better.\n- **Beam in bending, stiffness-limited, minimum mass** (free to change section size): maximise **E^½/ρ**. Lighter materials win, since a thicker section adds stiffness fast: aluminium beats steel, and wood and CFRP beat both.\n- **Plate/panel in bending:** maximise **E^⅓/ρ**, which favours low density even more (aluminium, magnesium, foams, sandwich panels).\n- Strength-limited versions use σ_y instead of E.\n\nPlot them on an Ashby chart with a line of the right slope and pick from the top-left.",
+   "look_for": [
+    "Knows why the exponent changes with geometry",
+    "Can explain why steel and aluminium tie in tension"
+   ],
+   "mistakes": [
+    "Picking on E/ρ alone for a bending part"
+   ],
+   "followup": "Why are drone arms usually carbon fibre tubes?"
+  },
+  {
+   "id": "mat-02",
+   "cat": "materials",
+   "companies": [
+    "tesla",
+    "bonsai",
+    "zipline"
+   ],
+   "diff": 1,
+   "q": "6061, 7075, 5052 and A380: when would you use each aluminium alloy?",
+   "answer": "- **6061-T6:** the default for machined parts and fixtures. Good strength (~275 MPa yield), machines well, weldable (loses strength in the HAZ), anodises well. Poor for tight bends.\n- **7075-T6:** much stronger (~500 MPa yield), used in aerospace and high-load parts. Not weldable in practice, worse corrosion resistance, costs more.\n- **5052-H32:** sheet metal. Bends well, good corrosion resistance (marine), lower strength, not heat-treatable.\n- **A380 / A356:** casting alloys. A380 for high-pressure die casting (housings); A356-T6 for sand or permanent-mould castings needing more ductility.\n- **6063:** extrusions (like the TRIUMF frame), good finish, lower strength.\n\nAll have about the same **stiffness (E ≈ 69–72 GPa)**, so a stronger alloy won't fix a deflection problem.",
+   "look_for": [
+    "Matches alloy to process",
+    "Knows they all have the same E"
+   ],
+   "mistakes": [
+    "Choosing 7075 to reduce deflection",
+    "Bending 6061-T6 tight"
+   ],
+   "followup": "Why did you use 6063 extrusion for the TRIUMF frame?"
+  },
+  {
+   "id": "mat-03",
+   "cat": "materials",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "Which steels would you consider for a drive unit gear, a shaft and a bolt, and why?",
+   "answer": "- **Gears:** case-hardening steels like **8620, 20MnCr5 or 18CrNiMo7-6**. Carburise and quench: hard, wear-resistant case (~58–62 HRC) for contact fatigue, tough low-carbon core for bending fatigue and impact. Then finish grind.\n- **Shafts:** **4140/4340** (quench and temper or induction-harden the journals) for strength and fatigue; 1045 for less demanding shafts.\n- **Bolts:** medium-carbon alloy steel, heat-treated to grades like **8.8, 10.9, 12.9**. 10.9 is common for structural joints; 12.9 is more sensitive to hydrogen embrittlement.\n- **Stainless:** 304/316 for corrosion, 17-4PH when you need strength and corrosion resistance.\n\nHeat treatment changes **strength and hardness, not stiffness**: all steels have E ≈ 200 GPa.",
+   "look_for": [
+    "Case vs core reasoning for gears",
+    "Knows bolt grades",
+    "Heat treatment vs stiffness"
+   ],
+   "mistakes": [
+    "Using a through-hardened gear that's brittle at the root"
+   ],
+   "followup": "What causes hydrogen embrittlement, and when does plating matter?"
+  },
+  {
+   "id": "mat-04",
+   "cat": "materials",
+   "companies": [
+    "meta",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "Pick a plastic for: a snap-fit housing, a gear, a glass-filled structural bracket, and a lens-adjacent cosmetic shell.",
+   "answer": "- **Snap-fit housing:** **PC or PC/ABS**: tough, ~4% allowable strain for snaps (PC/ABS ~2.5–3%), good impact, easy to mould and finish. ABS is cheaper with lower temperature and impact performance.\n- **Gear:** **POM (acetal)** or **PA66**: low friction, wear resistance, fatigue. POM is dimensionally stable; nylon absorbs moisture and swells.\n- **Structural bracket:** **PA66-GF30** or **PBT-GF30**: much higher stiffness and strength, but anisotropic (fibre orientation), lower strain for snaps (~1.5%), warp risk.\n- **Cosmetic shell near optics:** PC (clear or painted), or PC/ABS for paint and texture.\n- High temperature/chemicals: PPS, PEEK (expensive).\n\nThe allowable snap-fit strain sets the design. Always check the resin maker's datasheet.",
+   "look_for": [
+    "Matches material to failure mode",
+    "Knows moisture and glass-fill trade-offs",
+    "Uses strain limits"
+   ],
+   "mistakes": [
+    "Glass-filled resin for a high-strain snap",
+    "Forgetting nylon absorbs water"
+   ],
+   "followup": "How does moisture change nylon's properties?"
+  },
+  {
+   "id": "mat-05",
+   "cat": "materials",
+   "companies": [
+    "bonsai"
+   ],
+   "slot": "company",
+   "diff": 2,
+   "q": "(Bonsai) Pick materials and finishes for an enclosure on an orchard robot that sees sun, rain, fertiliser, pesticides, dust and pressure washing.",
+   "answer": "Threats: **UV**, temperature swings, chemicals (fertiliser salts, agricultural chemicals), abrasion from dust, **high-pressure washing**, impacts from branches.\n\nOptions:\n- **Aluminium (5052 sheet or cast A356) with powder coat** over a conversion coating: strong, conducts heat out, good EMI shielding. Watch galvanic corrosion with steel fasteners and scratches in the coating.\n- **UV-stabilised plastics: ASA or PC/ASA** for covers, or **glass-filled PA/PBT** for structure. Plain ABS and PC yellow and embrittle in sun.\n- **Stainless (316) fasteners** with isolating washers on aluminium.\n- **Gaskets: EPDM** for weather and UV resistance (not oil). **Silicone** for wide temperature range. FKM if there's oil or fuel.\n\nValidate with UV exposure, salt spray, chemical spot tests and IPX6/IPX9K wash tests.",
+   "look_for": [
+    "Lists the actual environment",
+    "Galvanic and UV awareness",
+    "Gasket chemistry",
+    "Ties to tests"
+   ],
+   "mistakes": [
+    "Uncoated mild steel or plain ABS outdoors",
+    "Nitrile gaskets in sun (ozone cracking)"
+   ],
+   "followup": "A unit comes back from the field with a cracked cover. How would you work out why?"
+  },
+  {
+   "id": "mat-06",
+   "cat": "materials",
+   "companies": [
+    "bonsai",
+    "zipline"
+   ],
+   "diff": 1,
+   "q": "What is galvanic corrosion, and how do you prevent it when bolting aluminium to steel?",
+   "answer": "Two different metals in electrical contact, with an **electrolyte** (water, salt, fertiliser), form a battery. The more anodic metal (aluminium) corrodes, faster when the cathode (steel, stainless, carbon fibre) is large and the anode small.\n\nPrevention:\n- Pick metals close on the galvanic series (zinc-plated or 300-series stainless fasteners are common, but use isolation)\n- **Isolate**: nylon washers, sleeves, coated fasteners, barrier compound or primer\n- **Keep water out**: sealing and drainage\n- Make the anode area large and the cathode small (not the other way around)\n- **Carbon fibre** is strongly cathodic to aluminium, so isolate CF-to-aluminium joints with glass-fibre plies or sealant.",
+   "look_for": [
+    "Needs all three: two metals, contact, electrolyte",
+    "Area ratio",
+    "CF-aluminium case"
+   ],
+   "mistakes": [
+    "Small aluminium rivets in a large steel or CF panel"
+   ],
+   "followup": "Where on a drone or ag robot would you look first for it?"
+  },
+  {
+   "id": "mat-07",
+   "cat": "materials",
+   "companies": [
+    "meta",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "A plastic snap fit holds well on day one but loosens after months in a warm car. Why?",
+   "answer": "**Creep and stress relaxation.** Under constant strain, polymers slowly relax: the stress (and so the retention force) drops over time, faster at higher temperature and humidity. Under constant load, they slowly creep and deform.\n\nIt hits:\n- Snap fits and press fits that stay deflected (retention drops)\n- Screw bosses: clamp load drops, so screws loosen\n- Plastic parts under constant load\n\nFixes:\n- Design snap fits to be **unstressed when engaged** (the hook returns to its free state)\n- Use the **long-term creep modulus** (apparent modulus at temperature and time) instead of the short-term datasheet modulus\n- Use glass-filled resins, metal inserts, or metal springs to carry long-term load\n- Test with heat ageing",
+   "look_for": [
+    "Names the mechanism",
+    "Design rule: unstressed when engaged",
+    "Uses creep modulus"
+   ],
+   "mistakes": [
+    "Designing with the room-temperature short-term modulus"
+   ],
+   "followup": "Your hybrid connector cap snap: is it stressed once assembled?"
+  },
+  {
+   "id": "mat-08",
+   "cat": "materials",
+   "companies": [
+    "meta",
+    "bonsai"
+   ],
+   "diff": 1,
+   "q": "What do glass transition temperature (Tg) and heat deflection temperature (HDT) tell you when picking a plastic?",
+   "answer": "- **Tg:** the temperature where the amorphous phase goes from glassy to rubbery. Stiffness drops sharply above it. Amorphous plastics (PC ~147 °C, ABS ~105 °C) soften a lot near Tg; semi-crystalline ones (PA, POM, PBT) keep useful stiffness above Tg until the melt temperature.\n- **HDT:** the temperature where a standard bar deflects a set amount under a set load. A quick comparison, not a design value.\n\nIn practice, keep the continuous use temperature well below these, and check stiffness and creep data **at the actual temperature**. Remember a black part in the sun or near electronics can run 30–40 °C above ambient.",
+   "look_for": [
+    "Amorphous vs semi-crystalline",
+    "Uses temperature-dependent data"
+   ],
+   "mistakes": [
+    "Using HDT as the max operating temperature"
+   ],
+   "followup": "How hot can a dark enclosure surface get in direct sun?"
+  },
+  {
+   "id": "mat-09",
+   "cat": "materials",
+   "companies": [
+    "zipline",
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "When is carbon fibre worth it over aluminium, and what are its pitfalls?",
+   "answer": "Worth it when **stiffness-to-weight or strength-to-weight** dominates and volume or cost allows: drone arms and booms, race car undertrays and aero, high-speed moving parts.\n\nPitfalls:\n- **Anisotropic**: strong along the fibres only. You design the layup (0/±45/90) for the load paths.\n- **Brittle**: little warning before failure, poor impact tolerance, hidden delamination damage\n- **Joints and inserts** are the hard part; bonded or co-cured inserts, bearing failure at bolt holes\n- **Galvanic corrosion** with aluminium\n- Expensive, slow layup, and quality depends on process (voids, resin content)\n- Hard to inspect and repair\n\nFor a few parts, aluminium is usually cheaper and quicker; use CF where mass really pays.",
+   "look_for": [
+    "Layup design",
+    "Joints, impact and inspection issues",
+    "Cost-benefit judgment"
+   ],
+   "mistakes": [
+    "Treating CF like black aluminium (isotropic)"
+   ],
+   "followup": "What did you learn doing composite layup on Formula Electric?"
+  },
+  {
+   "id": "mat-10",
+   "cat": "materials",
+   "companies": [
+    "zipline"
+   ],
+   "slot": "company",
+   "diff": 2,
+   "q": "(Zipline) Pick a material and process for a delivery drone's wing spar or boom, assuming high volume and outdoor use.",
+   "answer": "Requirements: high **bending stiffness per mass** (E^½/ρ), fatigue from vibration and gusts, impact and handling damage, UV and rain, repeatable at volume, inspectable.\n\nCandidates:\n- **Pultruded or roll-wrapped carbon fibre tube:** best stiffness per mass, consistent at volume, good fatigue. Needs careful end fittings (bonded aluminium or moulded), galvanic isolation, and damage inspection.\n- **Aluminium extrusion (6061/7075):** cheaper, easy joints, tough and inspectable, but heavier.\n- **Moulded foam-core with CF skins** (sandwich) for wing panels.\n\nLikely pick: **pultruded CF tube** with bonded, keyed end fittings. Validate with static and fatigue bending tests, impact or drop tests, and environmental ageing.",
+   "look_for": [
+    "Requirements first",
+    "Recognises joints as the weak point",
+    "Validation plan"
+   ],
+   "mistakes": [
+    "Ignoring how it's joined and inspected in service"
+   ],
+   "followup": "How would you inspect the boom after a hard landing?"
+  },
+  {
+   "id": "mcn-01",
+   "cat": "mechanisms",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 1,
+   "sketch": "Sketch a motor driving a load through a gear pair with ratio N. Label motor torque, speed and inertia on both sides.",
+   "q": "A motor drives a load through a 10:1 gearbox. How do torque, speed and the load inertia the motor sees change?",
+   "answer": "Ratio N = 10 (speed reduction):\n- **Output speed** = motor speed / 10\n- **Output torque** = motor torque × 10 × efficiency η (e.g., ~0.95 per helical stage, ~0.9 per planetary stage, often 0.4–0.7 for worms)\n- **Reflected load inertia** at the motor = J_load / N² = J_load / **100**\n\nThe N² term is why gearboxes help motors control heavy loads: they make the load look small. A rule of thumb for good dynamic response is to keep load-to-motor inertia ratio below ~5–10:1.\n\nTrade-offs: gearboxes add backlash, friction, noise, mass and a failure point.",
+   "look_for": [
+    "N² for inertia",
+    "Includes efficiency",
+    "Mentions backlash and inertia matching"
+   ],
+   "mistakes": [
+    "Dividing inertia by N, not N²",
+    "Ignoring gear efficiency"
+   ],
+   "followup": "Why might you pick a direct-drive motor instead?"
+  },
+  {
+   "id": "mcn-02",
+   "cat": "mechanisms",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "Spur, helical, bevel, worm and planetary gears: when do you use each? Why do EV drive units mostly use helical gears?",
+   "answer": "- **Spur:** simple, cheap, efficient, no axial load. Noisy at high speed (teeth engage all at once).\n- **Helical:** teeth engage gradually, so a higher contact ratio, **smoother and quieter**, more load capacity. Creates **axial thrust**, so bearings must take it.\n- **Bevel/hypoid:** shafts at an angle (e.g., car differentials).\n- **Worm:** high ratio in one stage, can be self-locking, but low efficiency and heat.\n- **Planetary:** high torque density, coaxial input and output, load shared across planets. More parts.\n\nEV motors spin fast (15,000–20,000 rpm), and there's no engine noise to mask gear whine, so **helical gears** are the norm for NVH. The thrust they create sets bearing choice (tapered or angular-contact bearings).",
+   "look_for": [
+    "Trade-offs, not just a list",
+    "Axial thrust consequence",
+    "NVH reasoning for EVs"
+   ],
+   "mistakes": [
+    "Forgetting helical axial load"
+   ],
+   "followup": "How does helix angle trade off against axial load?"
+  },
+  {
+   "id": "mcn-03",
+   "cat": "mechanisms",
+   "companies": [
+    "tesla"
+   ],
+   "slot": "company",
+   "diff": 3,
+   "q": "(Tesla, NVH) A drive unit has audible gear whine at one motor speed. How do you investigate it and what design levers do you have?",
+   "answer": "**Identify the order.** Gear mesh frequency = number of teeth × shaft speed (rev/s). Whine is a tone at mesh frequency and its harmonics. Use an order analysis (accelerometers and microphones vs. rpm) to match it to a gear pair.\n\n**Why one speed?** Mesh frequency crosses a **structural resonance** (housing, shaft or mount mode) there, amplifying it.\n\n**Root cause:** **transmission error**: the output doesn't follow the input perfectly because of tooth deflection, profile errors and misalignment.\n\nLevers:\n- Gear microgeometry: profile and lead modifications (tip relief, crowning) to reduce transmission error under load\n- Higher contact ratio (helix angle, tooth count)\n- Better manufacturing accuracy (grinding, honing)\n- Stiffer housing and shafts near the bearings to reduce misalignment\n- Move housing modes away from the mesh frequency (ribs)\n- Isolation at the mounts",
+   "look_for": [
+    "Mesh frequency formula and order analysis",
+    "Transmission error concept",
+    "Both source and path fixes"
+   ],
+   "mistakes": [
+    "Jumping to damping material without finding the source"
+   ],
+   "followup": "A pinion has 23 teeth at 12,000 rpm. What's the mesh frequency? (23 × 200 = 4,600 Hz.)"
+  },
+  {
+   "id": "mcn-04",
+   "cat": "mechanisms",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "When would you choose a deep-groove ball bearing, angular contact, tapered roller, cylindrical roller or needle bearing?",
+   "answer": "- **Deep-groove ball:** the default. Moderate radial and some axial load, high speed, cheap, sealed versions.\n- **Angular contact ball:** combined radial and significant **one-direction axial** load; used in pairs, preloaded, for stiffness (spindles, gearboxes).\n- **Tapered roller:** heavy radial + axial, used in pairs with adjustable preload (wheel hubs, differentials).\n- **Cylindrical roller:** high radial load, allows axial float (good as the non-locating end of a shaft that grows with temperature).\n- **Needle:** high radial load in a small radial space; often runs directly on a hardened shaft.\n\nArrangement matters as much as type: one **locating** bearing takes axial load, the other **floats** to allow thermal expansion.",
+   "look_for": [
+    "Matches load direction to type",
+    "Locating/floating arrangement"
+   ],
+   "mistakes": [
+    "Locating both ends of a long shaft that heats up"
+   ],
+   "followup": "How would you arrange bearings on a helical gear shaft?"
+  },
+  {
+   "id": "mcn-05",
+   "cat": "mechanisms",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "A ball bearing has a dynamic load rating C = 30 kN and sees an equivalent load P = 3 kN at 3,000 rpm. What's its L10 life?",
+   "answer": "Ball bearings: **L10 = (C/P)³** million revolutions.\n(30/3)³ = 10³ = **1,000 million revs**.\n\nHours: 1,000 × 10⁶ / (3,000 rpm × 60) ≈ **5,560 hours**.\n\nL10 is the life that **90% of bearings reach** before fatigue (10% fail earlier). Rollers use exponent **10/3** instead of 3.\n\nThe cubic exponent means life is very sensitive to load: doubling the load cuts life by 8×. Contamination, poor lubrication and misalignment cut it further (adjusted life factors a_ISO).",
+   "look_for": [
+    "Correct formula and arithmetic",
+    "Explains what L10 means",
+    "Sensitivity to load"
+   ],
+   "mistakes": [
+    "Forgetting it's in millions of revolutions",
+    "Using 3 for roller bearings"
+   ],
+   "followup": "How would you get P when there's both radial and axial load?"
+  },
+  {
+   "id": "mcn-06",
+   "cat": "mechanisms",
+   "companies": [
+    "bonsai",
+    "zipline"
+   ],
+   "diff": 1,
+   "q": "Timing belt, chain, or gears to transmit power between two parallel shafts 300 mm apart: which and why?",
+   "answer": "- **Timing (synchronous) belt:** quiet, light, no lubrication, good efficiency (~95–98%), handles distance well, absorbs shock. Lower torque capacity, needs tensioning, degrades with heat, oil and UV. Great for robots and printers.\n- **Chain:** high torque at low speed, tolerant of dirt and heat, cheap. Needs lubrication, stretches and wears, noisy, polygon effect causes speed ripple.\n- **Gears:** compact, precise, highest power density. But 300 mm apart means big gears or an idler train, which is heavy and costly.\n\nFor a 300 mm span: a **belt** for a clean, light, moderate-torque robot axis; a **chain** for a dirty, high-torque ag drive at low speed.",
+   "look_for": [
+    "Picks based on environment and torque",
+    "Knows maintenance trade-offs"
+   ],
+   "mistakes": [
+    "Gears across a long distance",
+    "Ignoring dust and mud for chains and belts"
+   ],
+   "followup": "How would you tension a belt in a design that must be field-serviceable?"
+  },
+  {
+   "id": "mcn-07",
+   "cat": "mechanisms",
+   "companies": [
+    "bonsai",
+    "tesla"
+   ],
+   "diff": 2,
+   "sketch": "Draw a lead screw driving a nut and load. Label lead l, torque T, axial force F.",
+   "q": "What torque does a screw need to push 1,000 N with a 5 mm lead? Compare a lead screw and a ball screw.",
+   "answer": "Energy balance: T·2π = F·l / η, so **T = F·l / (2πη)**.\n\n- **Ball screw** (η ≈ 0.9): T = 1000 × 0.005 / (2π × 0.9) ≈ **0.88 N·m**\n- **Lead screw**, acme thread (η ≈ 0.3–0.4): T ≈ **2–2.7 N·m**\n\nTrade-offs:\n- Ball screw: efficient, precise, long life, but **back-drives** (the load can spin it), costs more, needs a brake to hold a vertical load.\n- Lead screw: cheap, quiet, can be **self-locking** (efficiency < ~50%), but wears, makes heat, and is less precise.",
+   "look_for": [
+    "Energy method",
+    "Efficiency difference",
+    "Back-driving consequences"
+   ],
+   "mistakes": [
+    "Forgetting efficiency",
+    "Using a ball screw on a vertical axis without a brake"
+   ],
+   "followup": "How would you check whether a lead screw is self-locking?"
+  },
+  {
+   "id": "mcn-08",
+   "cat": "mechanisms",
+   "companies": [
+    "meta",
+    "bonsai"
+   ],
+   "diff": 2,
+   "sketch": "Sketch a four-bar linkage: ground link, crank, coupler and rocker. Mark the shortest (s) and longest (l) links.",
+   "q": "What's Grashof's condition for a four-bar linkage, and why do linkages show up in grippers and hinges?",
+   "answer": "**Grashof:** s + l ≤ p + q (shortest + longest ≤ sum of the other two). Then at least one link can fully rotate. If the shortest link is the crank, you get a **crank-rocker**: continuous rotation in, oscillation out.\n\nWhy linkages are useful:\n- Turn rotation into a specific path or motion (parallel jaws, a folding hinge)\n- **Varying mechanical advantage:** near a **toggle** position the output force goes very high, useful for clamps and gripper closing\n- Low friction pivots, cheap to make\n\nDownsides: tolerance stack-up through several pivots, nonlinear motion that's harder to control, and the motion is fixed by geometry.",
+   "look_for": [
+    "Grashof inequality",
+    "Toggle and mechanical advantage",
+    "Trade-off vs. rack or screw"
+   ],
+   "mistakes": [
+    "Ignoring pivot clearances stacking up"
+   ],
+   "followup": "Why did you choose a rack-and-pinion over a linkage for your gripper?"
+  },
+  {
+   "id": "mcn-09",
+   "cat": "mechanisms",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 3,
+   "q": "What is exact-constraint (kinematic) design, and why use it for a test fixture?",
+   "answer": "A rigid body has 6 degrees of freedom. **Exact constraint** removes each one exactly once, no more. Over-constraint (removing the same DOF twice) makes location depend on tolerances, and the part gets forced and stressed into place.\n\nClassic example: a **kinematic coupling** (three balls in three V-grooves) gives repeatable location to microns, with each V removing 2 DOF.\n\nFor fixtures:\n- Locate with 3-2-1 points or pin + diamond pin (not two round pins, which over-constrain in one direction)\n- Clamp **against** the locators, not fighting them\n- Repeatable loading of test parts, so test data doesn't vary with how the part was loaded\n- Avoid stressing the specimen with the fixture itself",
+   "look_for": [
+    "DOF counting",
+    "Pin + diamond pin",
+    "Link to repeatable test data"
+   ],
+   "mistakes": [
+    "Two round dowel pins in tight holes",
+    "Clamping that moves the part off its locators"
+   ],
+   "followup": "How would you hold a gearcase on an Instron so the fixture doesn't add load?"
+  },
+  {
+   "id": "mcn-10",
+   "cat": "mechanisms",
+   "companies": [],
+   "diff": 1,
+   "q": "How do you size a compression spring, and how do springs combine?",
+   "answer": "Rate: **k = G·d⁴ / (8·D³·n)**, with G the shear modulus (~79 GPa for music wire), d the wire diameter, D the mean coil diameter, n the active coils.\n- Rate is very sensitive to wire diameter (d⁴) and coil diameter (D³).\n- Check shear stress τ = K_w·8FD/(πd³), with the Wahl factor K_w for curvature, against the allowable (~40–50% of UTS for static).\n- Check solid height, buckling (free length > ~4D needs a guide), and fatigue.\n\nCombining: **parallel** springs add (k = k₁ + k₂); **series** add like resistors in parallel (1/k = 1/k₁ + 1/k₂).",
+   "look_for": [
+    "Formula and sensitivities",
+    "Stress and buckling checks",
+    "Series/parallel"
+   ],
+   "mistakes": [
+    "Ignoring the Wahl factor",
+    "Letting the spring go solid in use"
+   ],
+   "followup": "Where would a constant-force spring be better?"
+  },
+  {
+   "id": "mcn-11",
+   "cat": "mechanisms",
+   "companies": [
+    "meta"
+   ],
+   "slot": "company",
+   "diff": 3,
+   "q": "(Meta, AR glasses) Design the hinge for a pair of AR glasses that has electronics in both the frame and the temple arms.",
+   "answer": "Requirements: thin and light, **10,000+ open/close cycles**, consistent feel (detent or friction), survives drops and being sat on, and passes **power and data across the hinge**.\n\nConcept:\n- **Friction or detent hinge** using a small metal (stainless or Ti) pin with a spring element for consistent torque; or a **spring-flex hinge** that over-travels to absorb abuse.\n- **Flex circuit** routed through or around the hinge axis in a loop or service loop, with the bend radius set by the flex's dynamic rating. Keep it near the neutral axis to minimise strain.\n- Hard stops so the flex never over-bends.\n- Sealed against sweat and dust (gaskets or potting).\n\nValidate: cycle testing with continuity monitoring, torque measurement over life, drop and twist tests, temperature and humidity.",
+   "look_for": [
+    "Electrical path through a moving joint",
+    "Cycle life and feel",
+    "Abuse cases",
+    "Test plan"
+   ],
+   "mistakes": [
+    "Ignoring the flex circuit's fatigue life",
+    "Forgetting sweat"
+   ],
+   "followup": "How would you detect a flex circuit crack during cycle testing?"
+  },
+  {
+   "id": "mcn-12",
+   "cat": "mechanisms",
+   "companies": [
+    "bonsai",
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "When is a worm gear self-locking, and why might you want or avoid that in a robot joint?",
+   "answer": "A worm is self-locking when the **lead angle λ < friction angle φ** (tan φ = μ). In practice, lead angles under ~5° with μ ≈ 0.05–0.1 are usually self-locking, but vibration can make them slip, so don't rely on it for safety.\n\n**Want it:** hold a load with power off (a lift, a tilt joint, a sensor mast) without a brake.\n\n**Avoid it:** self-locking means efficiency below ~50%, so lots of heat and a bigger motor; the joint can't be back-driven, so it can't comply in a collision and the gearbox takes shock loads.\n\nAlternative: an efficient drive (ball screw, planetary) plus a **spring-applied, power-off brake**.",
+   "look_for": [
+    "The criterion",
+    "Efficiency trade-off",
+    "Safety: vibration can break self-locking"
+   ],
+   "mistakes": [
+    "Treating self-locking as a safety brake"
+   ],
+   "followup": "How would you make a joint safe if power is lost?"
+  },
+  {
+   "id": "mcn-13",
+   "cat": "mechanisms",
+   "companies": [
+    "bonsai",
+    "meta"
+   ],
+   "diff": 2,
+   "q": "A sliding carriage on two rods binds and chatters. What's going on, and how do you fix it?",
+   "answer": "Likely the **drawer effect / 1.5:1 rule**: if the bearing length along the rod is short compared with the distance from the drive force to the rod (or the bearing spacing), the moment from an off-axis force cocks the carriage and it jams. Keep the **bearing length ≥ ~1.5× the moment arm** or the rod spacing.\n\nAlso check:\n- **Over-constraint:** two rods that aren't perfectly parallel. Make one bearing float (a slot or a bushing with clearance on the second rod).\n- Stick-slip from plastic-on-metal friction: use PTFE-lined bushings or linear ball bushings.\n- Drive the carriage close to its centre of friction, between the rods.\n- Contamination or lack of lubrication.",
+   "look_for": [
+    "Binding ratio",
+    "Over-constraint and a floating side",
+    "Where to put the drive force"
+   ],
+   "mistakes": [
+    "Adding a bigger motor to push harder"
+   ],
+   "followup": "How did you handle this in your gripper's steel guide rods?"
+  },
+  {
+   "id": "mcn-14",
+   "cat": "mechanisms",
+   "companies": [
+    "bonsai",
+    "zipline"
+   ],
+   "diff": 1,
+   "q": "How do you connect a motor shaft to a gearbox or a lead screw? When do you need a flexible coupling?",
+   "answer": "Shafts are never perfectly aligned. A **rigid coupling** forces them into line, loading the bearings and fatiguing the shafts. Only use one when a single set of bearings supports both shafts, or alignment is guaranteed (e.g., a motor flange-mounted to the gearbox with a pilot).\n\n**Flexible couplings** take misalignment:\n- **Jaw (spider):** cheap, damps shock, some backlash with soft spiders\n- **Bellows:** zero backlash, torsionally stiff, for precise servo axes\n- **Oldham:** large parallel offset, electrically isolating\n- **Beam/helical:** small, light loads\n- **Disc:** high torque, zero backlash\n\nPick by torque, misalignment, torsional stiffness and backlash needs.",
+   "look_for": [
+    "Why misalignment matters",
+    "Matches coupling to the need"
+   ],
+   "mistakes": [
+    "Rigid coupling between two separately supported shafts"
+   ],
+   "followup": "What are the three kinds of shaft misalignment? (Parallel, angular, axial.)"
+  },
+  {
+   "id": "rob-01",
+   "cat": "robotics",
+   "companies": [
+    "bonsai"
+   ],
+   "slot": "company",
+   "diff": 2,
+   "sketch": "Draw the FBD of a wheeled robot on a slope: weight, normal force, rolling resistance and traction force.",
+   "q": "(Bonsai) Size the drive motors for a 4-wheel electric farm vehicle: 600 kg loaded, climbing a 15% grade on soft orchard soil at 2 m/s, wheel radius 0.2 m.",
+   "answer": "**Forces along the slope:** 15% grade → θ ≈ 8.5°, sin θ ≈ 0.148. Soft soil rolling resistance C_rr ≈ 0.1.\nF = mg(sin θ + C_rr cos θ) = 600 × 9.81 × (0.148 + 0.099) ≈ **1,450 N** (add margin for acceleration and obstacles).\n\n**Per wheel:** 1,450/4 ≈ 360 N, so torque = 360 × 0.2 ≈ **73 N·m per wheel**.\n**Wheel speed:** 2 / 0.2 = 10 rad/s ≈ **95 rpm**.\n**Power:** 1,450 × 2 ≈ **2.9 kW** total at the wheels, ~0.75 kW per wheel before losses.\n\nThat torque at 95 rpm means a gear reduction (e.g., a 3,000 rpm motor with ~30:1) or a high-torque hub motor. Size **continuous** torque for the long climb (thermal) and **peak** for starting on a bump, and check traction: μ on dirt ≈ 0.5, so 600 × 9.81 × 0.5 ≈ 2,900 N available. OK.",
+   "look_for": [
+    "Clean FBD and sensible C_rr",
+    "Torque, speed and power per wheel",
+    "Continuous vs peak, and a traction check"
+   ],
+   "mistakes": [
+    "Forgetting rolling resistance on soft soil",
+    "Sizing for peak only"
+   ],
+   "followup": "How would you validate these numbers on a real vehicle? (Log motor current and speed on a test slope.)"
+  },
+  {
+   "id": "rob-02",
+   "cat": "robotics",
+   "companies": [
+    "bonsai",
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "How do you read a motor's torque-speed curve, and how do you choose between continuous and peak ratings?",
+   "answer": "- **Torque-speed curve:** torque falls as speed rises, limited by back-EMF and supply voltage. Stall torque at zero speed, no-load speed at zero torque (for a brushed DC motor it's a straight line). Peak power is near half of no-load speed.\n- **Continuous torque** is limited by **heat**: I²R losses in the windings. It's the torque the motor can hold forever at rated cooling.\n- **Peak torque** is limited by current (driver, demagnetisation) and is only allowed for seconds.\n\nSizing: compute the **RMS torque** over the duty cycle and keep it under the continuous rating; keep the max torque under the peak rating; check the speed you need is reachable at the supply voltage. Derate for high ambient temperature or a sealed enclosure.\n\nMotor types: brushed DC (simple, wears), **BLDC/PMSM** (efficient, needs a controller, standard for robots and EVs), steppers (open-loop positioning, lose steps, run hot).",
+   "look_for": [
+    "Heat sets continuous rating",
+    "RMS duty-cycle sizing",
+    "Derating for enclosure and ambient"
+   ],
+   "mistakes": [
+    "Sizing to stall torque",
+    "Ignoring that sealed enclosures cut continuous rating"
+   ],
+   "followup": "Your motor overheats in the field but passes on the bench. Why might that be?"
+  },
+  {
+   "id": "rob-03",
+   "cat": "robotics",
+   "companies": [
+    "bonsai"
+   ],
+   "diff": 3,
+   "q": "Planetary, harmonic or cycloidal gearbox for a robot joint: how do you choose?",
+   "answer": "- **Planetary:** efficient (~90–97% per stage), robust, cheap, back-drivable, moderate ratios per stage (3–10:1). Some backlash. Common in mobile robots and wheel drives.\n- **Harmonic (strain wave):** very high ratio (50–160:1) in one stage, near-zero backlash, compact and light. Less torsionally stiff, lower efficiency at low torque, sensitive to shock loads. Used in arm joints.\n- **Cycloidal:** high ratio, very high shock load tolerance and stiffness, low backlash. Heavier and pricier. Used in industrial robot joints.\n- **Quasi-direct drive:** a high-torque motor with a low ratio (≤10:1). Back-drivable and transparent for force control; used in legged robots.\n\nChoose on ratio, backlash, stiffness, shock loads, efficiency, back-drivability and cost.",
+   "look_for": [
+    "Clear trade-off matrix",
+    "Mentions shock and back-drivability"
+   ],
+   "mistakes": [
+    "Harmonic drive on a joint that takes impact"
+   ],
+   "followup": "Which would you choose for a fruit-picking arm on an orchard vehicle, and why?"
+  },
+  {
+   "id": "rob-04",
+   "cat": "robotics",
+   "companies": [
+    "bonsai",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "What does IP67 mean? How would you design an enclosure to meet it?",
+   "answer": "IP = Ingress Protection (IEC 60529). **First digit: solids** (6 = dust-tight). **Second: liquids** (7 = immersion to 1 m for 30 min). IPX6 = powerful water jets; **IP69K** (ISO 20653) = high-pressure, high-temperature washdown. Immersion and jets are different tests, so IP67 doesn't guarantee IPX6. Ag equipment often needs both (IP66/67).\n\nDesign:\n- **O-ring or gasket** in a groove with **~20–30% squeeze** (static), compression-limited by metal-to-metal contact so it isn't over-squeezed\n- Stiff flanges, enough bolts (spacing ~4–6× wall thickness) so the lid doesn't bow between bolts\n- **IP-rated cable glands and sealed connectors**; avoid feed-throughs\n- **Breather vent** (ePTFE membrane) to equalise pressure without letting water in\n- Drain paths outside, no water pooling on the seal\n- Validate: IP test in a lab, plus thermal cycling first (seals behave differently after ageing)",
+   "look_for": [
+    "Knows what each digit means",
+    "Squeeze, compression limit, bolt spacing",
+    "Vent and connector strategy"
+   ],
+   "mistakes": [
+    "Assuming IP67 covers pressure washing",
+    "Silicone sealant as the primary seal"
+   ],
+   "followup": "Why does a sealed box sometimes fill with water even though it passed IP67?"
+  },
+  {
+   "id": "rob-05",
+   "cat": "robotics",
+   "companies": [
+    "bonsai"
+   ],
+   "slot": "company",
+   "diff": 2,
+   "q": "(Bonsai) A sealed electronics box on a field robot keeps getting water inside after a few weeks, but it passed its IP67 test when new. What's happening?",
+   "answer": "Likely **pressure-driven ingress (pumping)**. The box heats up in the sun, air expands and leaks out past the seals. Then rain or washing cools it quickly: internal pressure drops below ambient and **sucks water and humid air in** through any weak point (cable glands, connector, seal at a corner). Daily thermal cycles repeat it, and condensation accumulates.\n\nAlso check: gasket compression set or ageing, UV-damaged seals, a cracked cable gland, wicking along cable strands.\n\nFixes:\n- **ePTFE breather vent** to equalise pressure while blocking liquid water\n- Desiccant for humidity\n- Seal cable entries properly (glands rated for the cable OD; potting for wicking)\n- Validate with **thermal-shock + water spray** testing, not only a static IP test at room temperature",
+   "look_for": [
+    "Thermal pumping mechanism",
+    "Knows breather vents",
+    "A better test that reproduces it"
+   ],
+   "mistakes": [
+    "Adding more sealant without fixing the pressure differential"
+   ],
+   "followup": "How would you reproduce this failure in the lab?"
+  },
+  {
+   "id": "rob-06",
+   "cat": "robotics",
+   "companies": [
+    "bonsai",
+    "zipline",
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "How do you ruggedize electronics and mechanical assemblies for constant off-road vibration?",
+   "answer": "Vibration failures are usually **fatigue** at stress concentrations and **loosening**.\n\n- **Fasteners:** proper preload, thread locker, or locking fasteners. Mark torque stripes for inspection.\n- **Connectors:** positive locking (not friction), strain relief, support the cable near the connector so the pins don't carry cable mass.\n- **Harnesses:** clip every ~150–300 mm, protect against chafe (sleeving, grommets), service loops instead of tight runs.\n- **Heavy components on PCBs:** stake capacitors and inductors, use potting or conformal coat.\n- **Brackets:** stiff, first natural frequency well above excitation (often > 2× the dominant input). Avoid cantilevered masses.\n- **Isolation mounts** for sensitive parts (cameras, computers), tuned so the isolator frequency is well below the excitation.\n\nValidate with random vibration testing from **field-measured profiles** (or ISO 16750-3 / MIL-STD-810 as a start) and inspect after.",
+   "look_for": [
+    "Fatigue and loosening as the root modes",
+    "Specific harness and connector practices",
+    "Uses measured field data"
+   ],
+   "mistakes": [
+    "Hard-mounting a heavy computer on a thin bracket",
+    "Relying on friction-fit connectors"
+   ],
+   "followup": "How would you collect a vibration profile from a real field robot?"
+  },
+  {
+   "id": "rob-07",
+   "cat": "robotics",
+   "companies": [
+    "bonsai"
+   ],
+   "slot": "company",
+   "diff": 2,
+   "q": "(Bonsai) A robot comes back from a customer's orchard and won't drive. Walk me through your root cause analysis.",
+   "answer": "1. **Contain and gather data first:** don't power-cycle or disassemble yet. Pull the **telemetry and fault logs** (time of failure, error codes, currents, temperatures, voltages), ask the operator what happened, photograph everything as received.\n2. **Define the failure precisely:** what doesn't work (one wheel, all, controller dead), when it started, and is it repeatable.\n3. **Isolate:** check power path → controller → motor → gearbox → wheel. Measure, don't assume (continuity, insulation resistance, motor phase resistance, spin by hand for binding).\n4. **Hypothesise and test** with a fishbone (design, manufacturing, environment, usage) and **5 whys**. Reproduce in the lab if you can.\n5. **Physical failure analysis:** teardown, microscopy on fractures and connectors, look for water, corrosion, chafe or burn marks.\n6. **Root cause + fix + verify** the fix in a test that reproduces the failure, and check other units in the fleet for the same issue.\n7. Write it up: an 8D or similar, so it doesn't happen again.",
+   "look_for": [
+    "Preserves evidence and uses telemetry",
+    "Systematic isolation",
+    "Fleet-wide thinking and verification"
+   ],
+   "mistakes": [
+    "Replacing parts until it works",
+    "Stopping at the symptom (a blown fuse) instead of the cause"
+   ],
+   "followup": "Tell me about an RCA you've done. (Your Amphenol cable failure story.)"
+  },
+  {
+   "id": "rob-08",
+   "cat": "robotics",
+   "companies": [
+    "bonsai",
+    "zipline"
+   ],
+   "slot": "company",
+   "diff": 3,
+   "q": "(Bonsai) Write a validation plan for a new motor controller enclosure going onto the field vehicles.",
+   "answer": "Start from **requirements and field conditions** (temperature range, IP, vibration, washdown, chemicals, lifetime), then a DVP&R (design verification plan and report):\n\n- **Functional:** thermal performance at max continuous load in a hot chamber; component temperatures under limits.\n- **Environmental:** thermal cycling (e.g., −20 to +60 °C), humidity soak, UV exposure, salt and fertiliser chemical exposure.\n- **Mechanical:** random vibration from measured field profiles, mechanical shock, drop or impact (branches, handling).\n- **Ingress:** IP67 immersion and IPX6 or IP69K wash, **after** thermal cycling and vibration (ageing first).\n- **Life:** connector mating cycles, lid open/close if serviced.\n- **Field pilot:** a few units on real vehicles with telemetry before fleet rollout.\n\nFor each: sample size, pass/fail criteria set in advance, and what to inspect after (leaks, cracks, loosened fasteners).",
+   "look_for": [
+    "Requirements-driven",
+    "Sequential testing (age then seal test)",
+    "Pass/fail criteria set before testing",
+    "Field pilot"
+   ],
+   "mistakes": [
+    "Testing only new parts",
+    "Criteria made up after seeing results"
+   ],
+   "followup": "You only have 3 prototype units. How do you sequence the tests?"
+  },
+  {
+   "id": "rob-09",
+   "cat": "robotics",
+   "companies": [
+    "bonsai"
+   ],
+   "slot": "company",
+   "diff": 2,
+   "q": "(Bonsai) What telemetry would you log on a field robot to diagnose drive-train failures, and how would you use it?",
+   "answer": "**Signals:**\n- Per motor: phase current, commanded vs. actual speed, motor and controller temperature, fault codes\n- Battery: bus voltage, current, state of charge, cell temperatures\n- Vehicle: wheel odometry vs. visual odometry (slip), IMU vibration and tilt, GPS/position if available\n- Environment: ambient temperature, humidity, time of use\n\n**Use:**\n- **Baselines and trends:** current draw for the same route creeping up suggests bearing or gearbox wear or binding\n- **Correlation:** failures vs. temperature, slope, payload, a specific customer or field\n- **Fleet comparison:** one unit drifting from the fleet is an early warning\n- **Event capture:** a high-rate buffer around faults (the seconds before a trip)\n\nThe goal is to find failures from data before teardown, and catch them before the customer does.",
+   "look_for": [
+    "Commanded vs. actual",
+    "Trend and fleet comparisons",
+    "Event buffers around faults"
+   ],
+   "mistakes": [
+    "Logging everything at low rate and missing transients"
+   ],
+   "followup": "One robot's left-rear motor current is 30% above the others on the same route. What do you check?"
+  },
+  {
+   "id": "rob-10",
+   "cat": "robotics",
+   "companies": [
+    "bonsai",
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "Compare incremental encoders, absolute encoders, Hall sensors, load cells and FSRs. When would you use each?",
+   "answer": "- **Incremental encoder:** counts pulses (A/B quadrature). High resolution, cheap, but loses position on power-off; needs homing.\n- **Absolute encoder:** knows position at power-up. Use on joints that can't home safely.\n- **Hall sensors:** coarse rotor position for BLDC commutation; also limit and proximity switches.\n- **Load cell:** strain gauges in a Wheatstone bridge. Accurate, linear, stable force measurement (good for test rigs and calibration).\n- **FSR (force-sensing resistor):** cheap and thin, but **nonlinear, drifts, has hysteresis** and depends on how load is applied. Good for detecting contact or rough force, needs calibration against a load cell for anything quantitative.\n\nAlso IMUs (tilt, vibration), current sensing (indirect torque).",
+   "look_for": [
+    "Trade-offs and calibration needs",
+    "Knows FSR limits"
+   ],
+   "mistakes": [
+    "Treating FSR readings as accurate force"
+   ],
+   "followup": "How would you calibrate the FSRs on your gripper?"
+  },
+  {
+   "id": "rob-11",
+   "cat": "robotics",
+   "companies": [
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "What do the P, I and D terms do in a PID controller? Why does a P-only controller leave a steady-state error?",
+   "answer": "- **P (proportional):** output ∝ current error. Faster response with higher gain, but too high overshoots and oscillates.\n- **I (integral):** output ∝ accumulated error. Removes **steady-state error** but adds overshoot and lag; can **wind up** when the actuator saturates (fix with clamping or anti-windup).\n- **D (derivative):** output ∝ rate of change of error. Adds damping, cuts overshoot, but amplifies sensor noise (filter it).\n\n**P-only steady-state error:** with a constant disturbance (gravity, friction, a spring), the controller needs a nonzero output to hold position, and that requires a nonzero error. Integral action builds output even when error is small, so it removes that error.\n\nTune: P until fast with mild overshoot, add D for damping, add I last for zero offset.",
+   "look_for": [
+    "Physical explanation of each term",
+    "Windup and noise",
+    "Tuning order"
+   ],
+   "mistakes": [
+    "Adding I first and getting oscillation"
+   ],
+   "followup": "Your gripper uses P-only force control. What error would you expect, and would you add I?"
+  },
+  {
+   "id": "rob-12",
+   "cat": "robotics",
+   "companies": [
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "How would you mount a camera for vision-based autonomy on an orchard vehicle?",
+   "answer": "Vision autonomy depends on the camera **staying calibrated** and producing sharp images.\n\n- **Stiff mount:** high first natural frequency (well above vehicle vibration) so images don't blur; short, triangulated brackets.\n- **Repeatable location:** dowel pins or kinematic features so a replaced camera keeps the extrinsic calibration (position and angle relative to the vehicle).\n- **Thermal stability:** aluminium grows ~23 µm/m/°C; keep stereo baselines on a single stiff, thermally stable bar.\n- **Isolation:** maybe a tuned isolator for high-frequency vibration, but not so soft it moves under acceleration.\n- **Environment:** sealed, sun hood against glare and heat, lens cleaning (dust, spray, water drops), protection from branches.\n- **Service:** easy to clean and replace in the field.\n\nValidate with vibration testing while measuring image blur and calibration drift.",
+   "look_for": [
+    "Calibration retention as the key requirement",
+    "Stiffness and vibration",
+    "Field environment"
+   ],
+   "mistakes": [
+    "Soft isolators that let the camera move"
+   ],
+   "followup": "How would you detect calibration drift in the field?"
+  },
+  {
+   "id": "rob-13",
+   "cat": "robotics",
+   "companies": [
+    "bonsai",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "Design the mechanical side of a swappable battery pack for a field robot.",
+   "answer": "Requirements: swap in **seconds** without tools, by one person (mass limit ~20–25 kg per lift), outdoors, in dirt and rain, thousands of cycles.\n\n- **Guided insertion:** rails or a tapered nest with lead-ins so it self-aligns before the connector engages.\n- **Blind-mate power connector** rated for the current and **mating cycles**, with floating mount to absorb misalignment. Make it sequence so signal disconnects before power (or the BMS opens contactors first).\n- **Positive latch** with clear locked/unlocked indication; vibration-proof.\n- **Sealing:** pack sealed on its own (IP67), plus a connector seal or cover when removed.\n- **Thermal:** conduct heat to a plate or allow airflow; cells kept in temperature range.\n- **Safety:** short-circuit protection on exposed terminals, venting path for cell failure, drop-tested pack.\n- Ergonomic handle, mass labelled.",
+   "look_for": [
+    "Connector cycle life and float",
+    "Latching and sealing",
+    "Safety and ergonomics"
+   ],
+   "mistakes": [
+    "Rigidly mounted connector doing the aligning"
+   ],
+   "followup": "How would you test the connector for its life in the field?"
+  },
+  {
+   "id": "rob-14",
+   "cat": "robotics",
+   "companies": [
+    "bonsai",
+    "tesla",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "What are the mechanical rules for wire harnesses and cable assemblies that keep them from failing?",
+   "answer": "Most cable failures are **fatigue at a stiffness change** (where a flexible wire enters a rigid crimp or connector) and **chafe**.\n\n- **Strain relief** so the wire doesn't bend at the crimp: boots, overmoulds, clamps that grip the **jacket** not the conductors.\n- **Bend radius:** ≥ ~6–10× cable OD static, more for dynamic flexing; use high-strand-count flexible wire where it moves.\n- **Clip and support** the harness; no hanging cable mass on connectors.\n- **Chafe protection** at edges: grommets, sleeving, no sharp sheet-metal edges.\n- **Service loops** and slack for assembly and movement, but not loose enough to snag.\n- **Moving joints:** route through the axis of rotation; use drag chains or clock springs.\n- Locking, sealed connectors outdoors.",
+   "look_for": [
+    "Stiffness transition as the fatigue site",
+    "Specific numbers and features"
+   ],
+   "mistakes": [
+    "Strain relief clamping the conductors",
+    "Tight bend right at the connector"
+   ],
+   "followup": "This is exactly what your Amphenol RCA found. Walk me through it."
+  },
+  {
+   "id": "rob-15",
+   "cat": "robotics",
+   "companies": [
+    "zipline"
+   ],
+   "slot": "company",
+   "diff": 3,
+   "q": "(Zipline) Design an automated end-of-line test station for drone propulsion motors.",
+   "answer": "**What to measure** (tied to field failures and specs): winding resistance and insulation (hipot), back-EMF constant (spin by a reference motor or measure kV), no-load current and speed, vibration spectrum (bearing damage, imbalance), cogging or torque ripple, maybe thrust with a prop.\n\n**Station design:**\n- Quick, repeatable **fixturing** on the motor's datums, poka-yoke loading\n- Interlocked guarding for spinning parts\n- Automated sequence with clear pass/fail limits from statistical data (e.g., ±4σ of good units), logs every result by serial number\n- Cycle time target that meets takt time for the line\n\n**Prove the gauge:** **Gauge R&R** (repeatability and reproducibility) below ~10–30% of tolerance; correlate against a lab measurement; golden and known-bad reference units at each shift start.\n\nThen watch yield and failure Pareto data to improve the process upstream.",
+   "look_for": [
+    "Measurements tied to failure modes",
+    "Gauge R&R and golden units",
+    "Data and takt time"
+   ],
+   "mistakes": [
+    "Limits set from the spec only, without data",
+    "No way to know if the tester itself drifts"
+   ],
+   "followup": "First-pass yield at the tester is 85%. How do you work out whether it's the motors or the tester?"
+  },
+  {
+   "id": "rob-16",
+   "cat": "robotics",
+   "companies": [
+    "tesla"
+   ],
+   "slot": "company",
+   "diff": 3,
+   "q": "(Tesla, Drive Systems) You need to design a fixture to test a bolted joint from the gearcase on an Instron. Walk me through it.",
+   "answer": "1. **Define the test:** what load case (tension, shear, combined), what measurement (joint stiffness, slip load, separation load, fatigue cycles), and what the result decides.\n2. **Load path:** make the load reach the specimen as it would in the vehicle, with the right preload and clamp length. Use the real fasteners and representative material and surface finish.\n3. **Alignment:** self-aligning features (spherical washers, clevis pins) so the Instron applies no unintended bending. Exact-constraint location.\n4. **Stiffness:** the fixture must be **much stiffer** than the specimen (≥10×), or its deflection pollutes the displacement data. Measure displacement with an extensometer or DIC on the specimen, not crosshead travel.\n5. **Strength:** fixture factor of safety ≥ 3 on yield, much higher for fatigue tests.\n6. **Practical:** quick specimen swaps, waterjet plates and machined interfaces, hand calcs and FEA to verify, a test plan with sample size.\n7. **Data:** record preload (strain-gauged bolts or ultrasonic), force vs. displacement, and present findings.",
+   "look_for": [
+    "Starts from what decision the test supports",
+    "Stiffness and alignment",
+    "Measures on the specimen"
+   ],
+   "mistakes": [
+    "Using crosshead displacement",
+    "Fixture adds bending to a tension test"
+   ],
+   "followup": "How would you verify the fixture itself isn't affecting results?"
+  },
+  {
+   "id": "rob-17",
+   "cat": "robotics",
+   "companies": [
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "(Tesla JD) What is a dynamic sweep analysis of an in-vehicle assembly, and what are you looking for?",
+   "answer": "A **sweep** moves an assembly through its full range of motion in CAD (suspension travel, steering lock, drive unit motion on its mounts under torque, half-shaft plunge and angle) and records the **envelope** of space it occupies. Then you check clearances to everything around it.\n\nLooking for:\n- **Interference** or clearance below the minimum (often 10–25 mm to moving parts, set by standards and the team)\n- Worst-case combinations: full bump + full steering + drive-unit roll under peak torque, with **tolerances and mount compliance** included\n- Hoses and harnesses that stretch or rub through the motion\n- Joint angles staying within CV-joint limits\n\nOutput: a clearance report and design changes (reroute, a new bracket, a revised part shape) before hardware exists.",
+   "look_for": [
+    "Worst-case combinations",
+    "Includes mount compliance and tolerances",
+    "Covers flexible parts too"
+   ],
+   "mistakes": [
+    "Checking only nominal positions"
+   ],
+   "followup": "How would you decide the minimum clearance?",
+   "slot": "company"
+  },
+  {
+   "id": "con-01",
+   "cat": "consumer",
+   "companies": [
+    "meta",
+    "tesla"
+   ],
+   "diff": 2,
+   "sketch": "Sketch a cantilever snap-fit hook: beam length L, root thickness t, hook depth (undercut) y, insertion and retention angles.",
+   "q": "How do you design a cantilever snap fit? Give the key equation and the design checks.",
+   "answer": "For a constant-section cantilever, peak strain at the root when deflected by the undercut y:\n**ε = 1.5·y·t / L²**\n\nKeep ε below the material's allowable (e.g., ~4% PC for one-time assembly, ~2.5–3% PC/ABS, ~1.5% glass-filled), with less for repeated assembly.\n\nChecks:\n- **Deflection force:** P = (w·t²·E_s·ε)/(6L), with E_s the secant modulus\n- **Insertion force:** from P and the **lead-in angle** (~25–30°) plus friction\n- **Retention:** steeper retention face (~90° for permanent, less to allow removal)\n- **Root radius** (≥ ~0.5 t) to cut stress concentration\n- **Tapered beam** (thinner at the tip) spreads strain and allows a shorter beam\n- Unstressed when engaged (to avoid creep)\n- Tooling: how the undercut is formed\n\nCheck with hand calcs, then FEA at full deflection.",
+   "look_for": [
+    "Strain-based design",
+    "Lead-in and retention angles",
+    "Creep and tooling"
+   ],
+   "mistakes": [
+    "Designing to stress instead of strain",
+    "Sharp root"
+   ],
+   "followup": "How would you make it removable for service?"
+  },
+  {
+   "id": "con-02",
+   "cat": "consumer",
+   "companies": [
+    "meta"
+   ],
+   "diff": 2,
+   "q": "Walk me through how you'd architect the enclosure for a new handheld consumer device.",
+   "answer": "1. **Inputs:** industrial design surfaces, internal components (PCB, battery, display, antennas), user requirements (drop, water, thermal), cost and volume.\n2. **Architecture:** how it splits (top/bottom shells, a mid-frame), **parting lines** that ID accepts, and **assembly order** (what goes in first, how the last part closes).\n3. **Attachment:** snaps vs. screws vs. adhesive, balancing serviceability and cosmetics; bosses and snap locations.\n4. **Structure:** a stiff internal frame (metal or glass-filled) carrying loads; shells mostly cosmetic.\n5. **Thermal:** heat paths to the skin, spreaders, skin-temperature limits.\n6. **Sealing:** gaskets, adhesive, acoustic membranes.\n7. **Antennas:** keep metal away from antenna zones; plastic windows.\n8. **DFM:** wall thickness, draft, undercuts, cosmetic surfaces.\n9. Tolerances: gap and flush stack-ups, the button feel.\n10. Prototype early (3D prints, then soft tools) and iterate through EVT.",
+   "look_for": [
+    "Structured, starts from requirements",
+    "Assembly order and parting lines",
+    "Cross-functional: thermal, antennas, ID"
+   ],
+   "mistakes": [
+    "Starting in CAD before knowing the components and ID"
+   ],
+   "followup": "Where does the battery go, and why?"
+  },
+  {
+   "id": "con-03",
+   "cat": "consumer",
+   "companies": [
+    "meta"
+   ],
+   "diff": 2,
+   "q": "A device fails a 1.2 m drop test onto concrete. How do you approach the fix?",
+   "answer": "1. **Characterise the failure:** which orientation (corner, edge, face), what broke (snap, boss, display, solder joint, battery shift), at which drop number. Use high-speed video and inspect fractures.\n2. **Understand the load path:** the energy (mgh) goes into the housing, then internal parts' inertia loads mounts and snaps. Corner drops concentrate it.\n3. **Fixes:**\n- Absorb energy: bumpers, elastomer corners, compliant mounts, crush zones\n- Spread the load: ribs, a stiffer mid-frame, bigger radii at failing roots\n- Restrain heavy internals (battery, display) so they don't hammer\n- Tougher material (PC instead of PC/ABS) or less glass fill\n- Remove stress concentrations, move weld lines\n4. **Verify** with drop simulation (explicit FEA) and repeat drops with sample sizes, at temperature extremes (cold plastics are brittle).",
+   "look_for": [
+    "Characterise before fixing",
+    "Energy and load path",
+    "Tests cold"
+   ],
+   "mistakes": [
+    "Just thickening walls",
+    "Testing only at room temperature"
+   ],
+   "followup": "How does temperature change drop performance?"
+  },
+  {
+   "id": "con-04",
+   "cat": "consumer",
+   "companies": [
+    "meta"
+   ],
+   "slot": "company",
+   "diff": 2,
+   "q": "(Meta, AR) A head-worn device dissipates 2 W near the user's temple. How do you keep it comfortable?",
+   "answer": "The limit is **skin temperature**, not chip temperature: around **41–43 °C** for prolonged contact (standards like IEC 62368-1 give limits by material and contact time). Metals feel hotter than plastics at the same temperature.\n\nApproach:\n- **Spread the heat** over as much area as possible: graphite sheets, vapour chambers, copper or aluminium frames, so no hot spot\n- Route heat to surfaces **not touching skin** (outer surface, front frame)\n- Low-conductivity materials or air gaps where skin touches\n- Natural convection only, so estimate: with h ≈ 10 W/m²K and a 40 cm² outer surface, 2 W gives ~50 °C rise. Too much, so area and radiation must help, or power management (throttling) must cap it\n- **Thermal simulation**, then measure with thermocouples or an IR camera on prototypes at the worst ambient\n\nWork with EE on power budget and duty cycle early.",
+   "look_for": [
+    "Skin temperature as the requirement",
+    "Spreading and routing",
+    "Rough number and validation"
+   ],
+   "mistakes": [
+    "Using chip junction limits",
+    "Forgetting metal feels hotter"
+   ],
+   "followup": "How would weight constraints change your thermal choices?"
+  },
+  {
+   "id": "con-05",
+   "cat": "consumer",
+   "companies": [
+    "meta",
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 1,
+   "q": "What are EVT, DVT and PVT, and what are the exit criteria for each?",
+   "answer": "- **EVT (Engineering Validation Test):** first integrated prototypes, often with prototype processes (3D prints, CNC, soft tools). Goal: **does the design work?** Function, basic performance, find big problems. Exit: architecture and functions proven, major issues have fixes.\n- **DVT (Design Validation Test):** parts from **production tools and materials**. Goal: **does it meet every requirement?** Full reliability and environmental testing (drop, thermal, water, cycling), certifications. Exit: design frozen, all tests pass.\n- **PVT (Production Validation Test):** built on the **real production line** at rate. Goal: **can we build it consistently?** Yield, cycle time, Cpk, test stations. Exit: line ready for mass production.\n\nBefore EVT there's often a proto or concept build.",
+   "look_for": [
+    "Distinguishes design vs. production validation",
+    "Process maturity at each stage"
+   ],
+   "mistakes": [
+    "Doing reliability testing on 3D printed parts and calling it DVT"
+   ],
+   "followup": "Something fails drop testing in DVT. What does that do to the schedule?"
+  },
+  {
+   "id": "con-06",
+   "cat": "consumer",
+   "companies": [
+    "meta"
+   ],
+   "slot": "company",
+   "diff": 2,
+   "q": "(Meta, AR) How would you approach weight and weight distribution for AR glasses that people wear all day?",
+   "answer": "Comfort depends on **total mass and where it sits**. Regular glasses are ~25–40 g; AR glasses carry optics, displays, battery and compute, so every gram is fought for.\n\n- **Balance:** front-heavy glasses load the nose pads and slide down. Moving the **battery to the temple ends** counterbalances the front optics and shifts load to the ears.\n- **Pressure:** keep nose pad pressure low (larger pads, better contact area).\n- **Mass budget:** allocate grams per subsystem from the start and track it like cost.\n- **Materials:** magnesium, titanium or thin-wall glass-filled plastics; integrate structure (frame doubles as heat spreader).\n- **Fit range:** adjustable nose pads, temple flex for head sizes.\n\nValidate with user wear studies (comfort over hours), and measure centre of mass and pad pressure on head forms.",
+   "look_for": [
+    "Distribution, not just total mass",
+    "Mass budget",
+    "User testing"
+   ],
+   "mistakes": [
+    "Only reducing mass in one subsystem"
+   ],
+   "followup": "How do you balance thermal needs against mass?"
+  },
+  {
+   "id": "con-07",
+   "cat": "consumer",
+   "companies": [
+    "meta"
+   ],
+   "diff": 1,
+   "q": "What are A, B and C surfaces on a consumer product, and how do they affect your design?",
+   "answer": "- **A surfaces:** what users see and touch in normal use. Strict cosmetic requirements: no sink, gate vestiges, ejector marks or weld lines; controlled texture and colour.\n- **B surfaces:** seen sometimes (bottom, inside a battery door). Small defects allowed.\n- **C surfaces:** internal, never seen. Function only.\n\nDesign impact:\n- Put **gates, ejector pins, parting lines and weld lines** on B or C surfaces\n- Ribs and bosses behind A surfaces must be thinner (~40–50% of wall) to avoid sink\n- Draft and texture choices for A surfaces\n- Finishes: paint, in-mould decoration, anodising for metal\n\nAgree surface classes with ID and the moulder early, with a cosmetic spec.",
+   "look_for": [
+    "Knows where to put tooling marks",
+    "Rib/sink rules behind A surfaces"
+   ],
+   "mistakes": [
+    "Gate on the A surface"
+   ],
+   "followup": "How would you hide a seam on an A surface?"
+  },
+  {
+   "id": "con-08",
+   "cat": "consumer",
+   "companies": [
+    "meta",
+    "bonsai",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "How do you test whether a product will survive its life in a few weeks instead of years? Explain accelerated life testing.",
+   "answer": "**Accelerated life testing** increases the stress that drives a known failure mechanism to compress time:\n- **Temperature:** Arrhenius model for chemical ageing (roughly 2× faster per 10 °C, but depends on activation energy)\n- **Thermal cycling:** Coffin–Manson for solder joints and bonded joints\n- **Humidity:** temperature-humidity (85 °C / 85% RH) for corrosion and moisture\n- **Mechanical cycling:** run the hinge, button or connector through its life cycles faster\n- **HALT:** push beyond specs to find weak points (not to predict life)\n\nRules: accelerate the **same** failure mechanism you'd see in the field, not a new one (e.g., don't exceed a plastic's Tg). Use enough samples and a **Weibull** analysis to estimate life and confidence.",
+   "look_for": [
+    "Mechanism-specific models",
+    "Don't create new failure modes",
+    "Statistics"
+   ],
+   "mistakes": [
+    "Cranking temperature past Tg"
+   ],
+   "followup": "What's the difference between HALT and an ALT?"
+  },
+  {
+   "id": "con-09",
+   "cat": "consumer",
+   "companies": [
+    "meta"
+   ],
+   "diff": 2,
+   "q": "How would you make a small consumer device with buttons, a speaker and a USB-C port water-resistant to IPX7?",
+   "answer": "Seal every path:\n- **Housing joints:** die-cut adhesive gaskets (PSA foam or VHB) or a compressed elastomer gasket around the perimeter; continuous, with no gaps at corners\n- **Buttons:** sealed membrane domes or an overmoulded silicone keypad, or an O-ring on a plunger\n- **Speaker and mic:** **acoustic membranes** (ePTFE) that pass sound but block water; check acoustic loss\n- **USB-C:** a sealed receptacle (O-ring or overmoulded port) rated IPX7, and the inner side sealed to the PCB, since a port can't be closed\n- **Pressure vent** for altitude and temperature changes\n- Conformal coating on the PCB as backup\n\nValidate with an immersion test (1 m, 30 min) plus leak testing in production (air pressure decay on every unit).",
+   "look_for": [
+    "Every ingress path",
+    "Acoustic membrane",
+    "Production leak test"
+   ],
+   "mistakes": [
+    "Forgetting the port is open",
+    "No production test"
+   ],
+   "followup": "How would you test every unit on the line quickly?"
+  },
+  {
+   "id": "con-10",
+   "cat": "consumer",
+   "companies": [
+    "meta"
+   ],
+   "diff": 1,
+   "q": "(Meta JD, preferred) What do you need to know to design rack-mounted computer equipment?",
+   "answer": "- **Standard 19-inch rack**, height in **rack units: 1U = 44.45 mm (1.75 in)**; usable width ~450 mm between rails.\n- **Mounting:** front ears, sliding rails for service, and the load rating of rails (servers can weigh 20–40 kg).\n- **Airflow:** front-to-back cooling with hot and cold aisles; fans, baffles and blanking panels so air goes through components, not around them.\n- **Serviceability:** hot-swap fans, drives and power supplies from the front or back, tool-less features, cable management.\n- **Sheet-metal chassis** design: bends, PEM hardware, EMI shielding (gaskets, small vent holes).\n- Vibration (fans, disks), grounding, weight on rails, and the data centre's standards (e.g., Open Compute Project at Meta).",
+   "look_for": [
+    "Rack units and airflow",
+    "Serviceability",
+    "Sheet metal and EMI"
+   ],
+   "mistakes": [
+    "Ignoring how a technician services it in place"
+   ],
+   "followup": "How would you design a tool-less drive sled?"
+  },
+  {
+   "id": "est-01",
+   "cat": "estimation",
+   "companies": [
+    "tesla"
+   ],
+   "slot": "fermi",
+   "diff": 2,
+   "q": "Estimate how many load cycles the pinion in an EV drive unit sees over the car's life.",
+   "answer": "- Vehicle life: ~300,000 km (a high-mileage design target)\n- Tyre circumference: ~0.7 m diameter → ~2.2 m\n- Wheel revs: 3×10⁸ m / 2.2 m ≈ **1.4×10⁸**\n- Overall reduction ratio: ~9:1, so motor/pinion revs ≈ **1.2×10⁹**\n- Each pinion tooth meshes once per rev, so each tooth sees **~10⁹ load cycles**\n\nThat's why gears are designed for **infinite life in bending** and for contact fatigue at very high cycle counts, and why case-hardened, ground gears are used. Also note most cycles are at low torque, so designs use a **load spectrum** (duty cycle), not peak torque.",
+   "look_for": [
+    "Clear chain of assumptions",
+    "Lands on order of magnitude",
+    "Draws a design conclusion"
+   ],
+   "mistakes": [
+    "Forgetting the gear ratio",
+    "Not stating assumptions out loud"
+   ],
+   "followup": "How would you build a load spectrum for that pinion?"
+  },
+  {
+   "id": "est-02",
+   "cat": "estimation",
+   "companies": [
+    "tesla"
+   ],
+   "slot": "fermi",
+   "diff": 1,
+   "q": "A 75 kWh EV battery holds as much energy as how many litres of gasoline? What does that tell you about EV efficiency?",
+   "answer": "75 kWh × 3.6 MJ/kWh = **270 MJ**.\nGasoline ≈ 34 MJ/L → 270/34 ≈ **8 L** (about 2 US gallons).\n\nYet the EV goes ~450 km on it. A gasoline car needs ~35 L for that distance. The difference is **efficiency**: an EV powertrain turns ~85–90% of battery energy into motion, an engine ~25–30% of fuel energy. Energy density per kg is the other big difference: gasoline ~46 MJ/kg vs. Li-ion cells ~0.9 MJ/kg (~250 Wh/kg).",
+   "look_for": [
+    "Unit conversions",
+    "Draws the efficiency insight"
+   ],
+   "mistakes": [
+    "kWh to MJ conversion errors"
+   ],
+   "followup": "Where do the 10–15% losses in an EV powertrain go?"
+  },
+  {
+   "id": "est-03",
+   "cat": "estimation",
+   "companies": [
+    "tesla"
+   ],
+   "slot": "fermi",
+   "diff": 2,
+   "q": "How long does it take a drive unit to warm up from −20 °C to 60 °C if 2 kW of losses go into heat?",
+   "answer": "Thermal mass:\n- Aluminium housing ~20 kg × 900 J/kg·K ≈ 18 kJ/K\n- Steel gears, shafts, bearings ~25 kg × 470 ≈ 12 kJ/K\n- Oil ~2 kg × 2,000 ≈ 4 kJ/K\n- Total ≈ **34 kJ/K**\n\nΔT = 80 K → energy ≈ 34 × 80 ≈ **2.7 MJ**.\nTime ≈ 2.7 MJ / 2 kW ≈ 1,350 s ≈ **~20 minutes** (more, since some heat is lost to the air).\n\nWhy it matters: cold oil is thick, so churning and bearing losses are high and range suffers for the first part of a winter drive. Some EVs deliberately heat the oil (e.g., using motor losses) to warm it faster.",
+   "look_for": [
+    "Breaks thermal mass into parts",
+    "Links to cold-oil efficiency"
+   ],
+   "mistakes": [
+    "Forgetting the steel and housing, only counting oil"
+   ],
+   "followup": "How would you speed up warm-up without adding a heater?"
+  },
+  {
+   "id": "est-04",
+   "cat": "estimation",
+   "companies": [
+    "bonsai"
+   ],
+   "slot": "fermi",
+   "diff": 1,
+   "q": "How many acres can one autonomous vehicle towing a 3 m mower cover in a working day?",
+   "answer": "- Speed: ~2 m/s (7 km/h; slower in rough rows)\n- Width: 3 m\n- Area rate: 2 × 3 = 6 m²/s = 21,600 m²/h ≈ **5.3 acres/hour** (1 acre ≈ 4,047 m²)\n- Efficiency: turns at row ends, overlap, obstacles: ~70%\n- Runtime: ~8 h per battery pack (plus swaps)\n\nPer day: 5.3 × 0.7 × 8 ≈ **30 acres** per pack. With battery swaps and 2 shifts, it could double.\n\nThe insight: one robot replaces a large share of a tractor driver's day, and the levers are **speed, width and uptime** (swap time, fewer stoppages).",
+   "look_for": [
+    "Units handled cleanly",
+    "Includes field efficiency",
+    "Identifies the levers"
+   ],
+   "mistakes": [
+    "Ignoring turns and overlap"
+   ],
+   "followup": "What limits speed in an orchard?"
+  },
+  {
+   "id": "est-05",
+   "cat": "estimation",
+   "companies": [
+    "bonsai"
+   ],
+   "slot": "fermi",
+   "diff": 2,
+   "q": "Estimate how many almond trees are in California.",
+   "answer": "- California grows most of the world's almonds. Bearing almond acreage is on the order of **1.3–1.4 million acres** (state crop reports put it in that range in recent years).\n- Tree density: rows ~6–7 m apart, trees ~4–6 m apart → ~25–40 m² per tree → **~100–160 trees per acre** (call it 120).\n- 1.35M × 120 ≈ **~160 million trees**.\n\nSanity check: each tree yields maybe 10–15 kg of kernels; 160M × ~12 kg ≈ 2 billion kg (~4.4 billion lb), which is in the range of reported California crop sizes. Good.\n\nOpportunity framing for Bonsai: every one of those acres gets mowed, sprayed and harvested several times a year.",
+   "look_for": [
+    "Breaks into acreage × density",
+    "Sanity checks with a second route",
+    "Turns it into a business insight"
+   ],
+   "mistakes": [
+    "No cross-check",
+    "Stating a number without assumptions"
+   ],
+   "followup": "How many robots would it take to mow every almond acre once a month?"
+  },
+  {
+   "id": "est-06",
+   "cat": "estimation",
+   "companies": [
+    "zipline"
+   ],
+   "slot": "fermi",
+   "diff": 3,
+   "q": "Estimate the battery energy a fixed-wing delivery drone needs for a 10 km out-and-back trip.",
+   "answer": "Assume mass m ≈ 20 kg, cruise speed V ≈ 25 m/s, lift-to-drag L/D ≈ 10.\n- Drag in level flight = weight / (L/D) = 20 × 9.81 / 10 ≈ **20 N**\n- Power at the prop = D × V = 20 × 25 = **500 W**\n- Propulsive efficiency (prop × motor × ESC) ≈ 0.6 → **~830 W** electrical\n- Flight time: 20 km / 25 m/s = 800 s → energy = 830 × 800 ≈ 0.66 MJ ≈ **0.18 kWh**\n- Add climb, hover or delivery manoeuvre, wind, and a **reserve** (~30–50%): **~0.3 kWh**\n\nAt ~200 Wh/kg at pack level, that's ~1.5 kg of battery. That's why fixed wings are used for range: a multirotor needs several times the power to hover.",
+   "look_for": [
+    "Uses L/D to get drag",
+    "Efficiency chain and reserve",
+    "Turns energy into battery mass"
+   ],
+   "mistakes": [
+    "Forgetting the reserve",
+    "Using hover power for a fixed wing"
+   ],
+   "followup": "How does a 10 m/s headwind change this?"
+  },
+  {
+   "id": "est-07",
+   "cat": "estimation",
+   "companies": [
+    "meta"
+   ],
+   "slot": "fermi",
+   "diff": 2,
+   "q": "AR glasses draw 1 W on average. How long does the battery last, and what does that tell you about the design?",
+   "answer": "Battery space in a temple arm is tiny: maybe ~150 mAh at 3.85 V ≈ **0.6 Wh** (a phone battery is ~15–20 Wh).\n\nRuntime = 0.6 Wh / 1 W ≈ **36 minutes**. Not all-day.\n\nImplications:\n- Power is the hardest constraint: displays, compute and radios must average **much** lower, maybe ~100–200 mW, with heavy work offloaded to a phone or a puck\n- Bigger battery costs **mass and heat** on the head\n- Charging case to top up during the day\n- Power also sets **skin temperature**\n\nEnergy density: ~600–700 Wh/L for good Li-ion, so each extra Wh needs ~1.5 cm³ and ~4–5 g.",
+   "look_for": [
+    "Grounded in a realistic battery size",
+    "Connects power, mass and heat"
+   ],
+   "mistakes": [
+    "Assuming phone-sized batteries"
+   ],
+   "followup": "How would you split components between the two temple arms?"
+  },
+  {
+   "id": "est-08",
+   "cat": "estimation",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "slot": "fermi",
+   "diff": 2,
+   "q": "A 50 kg drive unit sits on three rubber mounts. Estimate the mount loads when the vehicle hits a pothole.",
+   "answer": "Pothole vertical acceleration at the body: often specified around **3–5 g** for abuse cases (the wheel sees much more; the suspension filters it).\nTake 5 g: F = 50 × 9.81 × 5 ≈ **2.5 kN** total.\n\nThree mounts, but load isn't shared equally: depends on where the centre of mass sits relative to the mounts. If one mount is nearer the CG, it might take ~50%: **~1.2 kN** on the worst mount.\n\nAlso add **motor torque reaction**: peak motor torque × gear ratio reacts through the mounts too, often a bigger load than the pothole. Combine both for the worst case and design brackets for fatigue (millions of smaller bumps) and strength (rare big ones).",
+   "look_for": [
+    "States a g level and admits it's an assumption",
+    "Unequal load sharing",
+    "Remembers torque reaction"
+   ],
+   "mistakes": [
+    "Dividing by three and stopping"
+   ],
+   "followup": "How would you measure real mount loads on a test vehicle?"
+  },
+  {
+   "id": "est-09",
+   "cat": "estimation",
+   "companies": [
+    "meta"
+   ],
+   "slot": "fermi",
+   "diff": 1,
+   "q": "How many cycles should a laptop or glasses hinge be tested to?",
+   "answer": "Estimate use: opened and closed maybe **10–20 times a day**, every day, for a **3–5 year** product life.\n- Low: 10 × 365 × 3 ≈ 11,000 cycles\n- High: 20 × 365 × 5 ≈ 36,500 cycles\n\nTest target: cover a heavy user with margin, so **~20,000–40,000 cycles**, with the pass criteria set in advance (torque stays within ±X%, no cracks, electrical continuity through the hinge maintained).\n\nThe same method works for buttons (presses per day), connectors (plugs per day) and battery-swap latches.",
+   "look_for": [
+    "Usage model",
+    "Margin for heavy users",
+    "Clear pass criteria"
+   ],
+   "mistakes": [
+    "Picking a round number with no usage model"
+   ],
+   "followup": "How would you accelerate the hinge test without changing the failure mode?"
+  },
+  {
+   "id": "est-10",
+   "cat": "estimation",
+   "companies": [
+    "tesla"
+   ],
+   "slot": "fermi",
+   "diff": 2,
+   "q": "Estimate the mass of copper in a battery-electric car.",
+   "answer": "Break it down:\n- **Motor windings:** ~5–10 kg per motor; dual motor ~15 kg\n- **Wiring harness:** a modern car has a few km of wire; ~15–25 kg of copper\n- **Battery:** anode current-collector foil, busbars and internal wiring: ~20–30 kg for a 75 kWh pack\n- **Charger, inverter, DC-DC, HV cables:** ~5–10 kg\n\nTotal ≈ **55–80 kg**. Commonly cited figures for EVs are in the 50–85 kg range, several times a gasoline car (~20–25 kg).\n\nIt's a reason for design pushes like zonal architectures and 48 V systems: shorter, thinner wiring cuts copper mass and cost.",
+   "look_for": [
+    "Structured breakdown",
+    "Order-of-magnitude comparison to an ICE car"
+   ],
+   "mistakes": [
+    "Only counting the motor"
+   ],
+   "followup": "How does a higher system voltage reduce copper mass?"
+  },
+  {
+   "id": "est-11",
+   "cat": "estimation",
+   "companies": [],
+   "slot": "fermi",
+   "diff": 2,
+   "sketch": "Sketch a 1 m steel ruler resting flat on two supports at its ends, sagging under its own weight.",
+   "q": "A 1 m steel ruler, 30 mm wide and 1 mm thick, rests flat on supports at its ends. How much does it sag under its own weight?",
+   "answer": "- Weight per length: w = ρAg = 7,850 × (0.03 × 0.001) × 9.81 ≈ **2.3 N/m**\n- I (bending the flat way) = bh³/12 = 0.03 × (0.001)³ / 12 = **2.5×10⁻¹² m⁴**\n- Uniform load, simply supported: δ = 5wL⁴ / (384EI) = 5 × 2.3 × 1 / (384 × 200×10⁹ × 2.5×10⁻¹²) ≈ 11.5 / 192 ≈ **0.06 m = 60 mm**\n\nThat's a lot, which matches experience: a thin ruler droops visibly. Turned on edge (h = 30 mm), I goes up 900×, so the sag drops to well under 0.1 mm. That's the h³ effect in action.",
+   "look_for": [
+    "Fast and clean with units",
+    "Sanity check against experience",
+    "h³ insight"
+   ],
+   "mistakes": [
+    "Wrong axis for I"
+   ],
+   "followup": "If the ends were clamped instead, what would the sag be? (5× less, ~12 mm.)"
+  },
+  {
+   "id": "est-12",
+   "cat": "estimation",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "slot": "fermi",
+   "diff": 2,
+   "q": "A line builds 1,000 units in a 20-hour production day. What's the takt time, and how many stations do you need if assembly takes 30 minutes of work per unit?",
+   "answer": "**Takt time** = available time / demand = 20 h × 3,600 s / 1,000 = **72 s per unit**.\n\n**Stations** = total work content / takt = 1,800 s / 72 s = **25 stations** at 100% efficiency. Real lines balance at ~85% (uneven tasks, walking, variation), so **~30 stations** or operators.\n\nUses:\n- Any station with a cycle time above 72 s is a **bottleneck** that caps output\n- Cutting a station's cycle time 20–40% (a Zipline JD goal) can remove a station or free capacity\n- Equipment uptime matters: at 90% uptime, effective takt must drop to ~65 s",
+   "look_for": [
+    "Correct definitions",
+    "Line balancing efficiency",
+    "Bottleneck and uptime thinking"
+   ],
+   "mistakes": [
+    "Confusing takt (demand rate) with cycle time (actual)"
+   ],
+   "followup": "One station takes 90 s. What are your options?"
+  },
+  {
+   "id": "boss-01",
+   "cat": "mechanisms",
+   "companies": [
+    "tesla"
+   ],
+   "slot": "boss",
+   "diff": 3,
+   "q": "👑 Design a park lock for an EV drive unit: the mechanism that keeps the car from rolling when it's in Park.",
+   "answer": "**Requirements:** hold the loaded car on a steep grade (e.g., 30%), engage only below a low speed (~3–5 km/h) and **ratchet** safely without damage above it, release under load on a slope, survive many cycles, fail-safe if power is lost, compact.\n\n**Concept:** a **parking gear** on an intermediate shaft and a **pawl** that drops into its teeth. An actuator (electric motor + cam or solenoid) pushes the pawl through a **spring-loaded cam** so the pawl engages when a tooth lines up, instead of jamming.\n\n**Key calcs:**\n- Hold torque: m g sin θ × wheel radius / ratio to the shaft → pawl and tooth contact load\n- Tooth and pawl bending and contact stress; pawl pivot pin shear\n- **Ratcheting:** tooth and pawl angles so that above the engagement speed the pawl is thrown out rather than engaging (dynamic energy check)\n- Release force on a slope: friction on the pawl face, actuator sizing\n\n**Risks:** ratcheting wear, engaging at speed, release under load, actuator failure.\n\n**Validation:** slope hold tests, engagement speed tests, abuse (engage at speed), cycle life, cold temperatures.",
+   "look_for": [
+    "Gets all the requirements including ratcheting and fail-safe",
+    "Hold torque calc through the ratio",
+    "Risks and validation plan"
+   ],
+   "mistakes": [
+    "Ignoring engagement at speed and release on a slope"
+   ],
+   "followup": "How would you make sure the pawl releases when parked on a steep hill?"
+  },
+  {
+   "id": "boss-02",
+   "cat": "robotics",
+   "companies": [
+    "bonsai"
+   ],
+   "slot": "boss",
+   "diff": 3,
+   "q": "👑 Design an attachment that lets an autonomous orchard vehicle pick up, carry and set down 300 kg harvest bins.",
+   "answer": "**Clarify:** bin size and weight (bins of nuts or fruit, ~1.2 m square), ground conditions, how bins are found and aligned (vision), cycle time, who's nearby (safety), vehicle payload and stability.\n\n**Concepts:**\n1. Fork lift on a mast (proven, but tall and heavy)\n2. **Rear tilt-and-slide frame** that slides under the bin and lifts a short height\n3. Hook-and-winch (cheap, but bins swing)\n\nPick 2 for low centre of gravity and stability.\n\n**Key calcs:** lift force incl. dynamic factor (~1.5–2×), **tip-over stability** on side slopes with the bin raised, actuator sizing (electric linear actuators or hydraulics), frame bending at the forks, bearing loads on pivots.\n\n**Design details:** guided lead-ins so vision only needs to be roughly accurate, sensors for bin-present and latch confirmation, mud and debris tolerance, sealed actuators, pinch-point guarding.\n\n**Validate:** static overload test (~1.5×), slope stability tests, cycle tests in mud, field pilot.",
+   "look_for": [
+    "Asks about the bin and environment first",
+    "Stability on slopes",
+    "Lead-ins to tolerate autonomy error",
+    "Safety"
+   ],
+   "mistakes": [
+    "Ignoring the vehicle's tip-over limits",
+    "Requiring millimetre alignment from the autonomy stack"
+   ],
+   "followup": "How would you detect that a bin is engaged correctly before lifting?"
+  },
+  {
+   "id": "boss-03",
+   "cat": "consumer",
+   "companies": [
+    "meta"
+   ],
+   "slot": "boss",
+   "diff": 3,
+   "q": "👑 Design a charging case for a pair of AR glasses.",
+   "answer": "**Requirements:** protect the glasses (crush, drop), charge them several times (battery capacity), easy one-handed drop-in with reliable charging contact, pocketable size and mass, premium feel, cost.\n\n**Architecture:**\n- **Locating nest** that guides the glasses into position (folded temples) so the **pogo pins or magnetic contacts** line up every time\n- **Magnets** to pull the glasses home and hold the lid shut\n- **Hinge:** a durable lid hinge (20,000+ cycles) with a detent; consider a metal hinge pin in a moulded shell\n- **Battery + PCB** in the base; USB-C and maybe wireless charging\n- Shell: PC/ABS or aluminium; soft lining to avoid scratching lenses\n\n**Key analysis:** tolerance stack-up from the glasses' contacts to the case's pins (with case and glasses variation), contact force for reliable charging, drop test of the case with glasses inside, thermal during charging.\n\n**Validate:** insertion reliability (thousands of drop-ins by different users), hinge cycle test, drop and crush tests.",
+   "look_for": [
+    "User experience: drop-in and charge reliably",
+    "Stack-up for contact alignment",
+    "Hinge and drop testing"
+   ],
+   "mistakes": [
+    "Treating it as a box, ignoring alignment of contacts"
+   ],
+   "followup": "Pogo pins or magnetic contacts: which, and why?"
+  },
+  {
+   "id": "boss-04",
+   "cat": "gdt",
+   "companies": [
+    "zipline"
+   ],
+   "slot": "boss",
+   "diff": 3,
+   "q": "👑 Design the assembly fixture and process to attach a wing to a drone fuselage at production rate, with tight alignment.",
+   "answer": "**Clarify:** alignment spec (incidence angle, dihedral, position), joint type (bolted, bonded, quick-release), production rate and takt, operator skill.\n\n**Approach:**\n- Define **datums** on the wing and fuselage at their functional interfaces (spar fittings), and run a **stack-up** to see if parts alone hit the alignment spec. If yes, the fixture only holds; if not, the fixture must set alignment (then fasten or bond).\n- **Fixture:** kinematic locators on the fuselage datums, wing located by its spar fittings, clamps that push against locators, poka-yoke so the wrong wing (left/right) can't load\n- **Fastening:** controlled torque tools with data logging, or bond with fixturing time\n- **Verify:** an in-fixture gauge or laser check of incidence after assembly\n- Ergonomics, guarding, takt time\n\n**Prove it:** first-article inspection, gauge R&R on the check, Cpk on alignment over a pilot run, then track first-pass yield.",
+   "look_for": [
+    "Datums and stack-up first",
+    "Decides whether the fixture sets or just holds alignment",
+    "Measurement and data"
+   ],
+   "mistakes": [
+    "Fixture over-constrains flexible parts"
+   ],
+   "followup": "First-pass yield on incidence is 90%. What's your plan?"
+  },
+  {
+   "id": "boss-05",
+   "cat": "dfm",
+   "companies": [
+    "tesla"
+   ],
+   "slot": "boss",
+   "diff": 3,
+   "q": "👑 Your manager asks you to take 20% of the cost out of a drive unit gearcase. How do you approach it?",
+   "answer": "**First principles:** what is the cost made of? Break it down: raw material, casting process, machining time, inspection, sealing, assembly labour, scrap.\n\n**Then question requirements** (Tesla's process: make requirements less dumb, delete the part or process, simplify, speed up, automate):\n- Can any feature, part or process step be **deleted**? (A separate cover merged into the casting? A gasket replaced by FIPG?)\n- **Machining:** fewer setups, fewer machined faces, looser tolerances where the stack-up allows (that 0.02 mm on a non-critical face?), cast-to-size features\n- **Material:** less mass (topology/rib optimisation with stiffness constraints for NVH)\n- **Scrap:** porosity driving leak rejects? Fix the casting process or move seal faces\n- **Assembly:** fewer fasteners, self-locating features\n\nQuantify each idea's saving and risk (NVH, sealing, strength), prototype the big ones, validate with the same tests as the baseline.",
+   "look_for": [
+    "Cost breakdown before ideas",
+    "Questions requirements and deletes first",
+    "Keeps performance and validation in view"
+   ],
+   "mistakes": [
+    "Only cutting material",
+    "Proposing changes without quantifying the saving"
+   ],
+   "followup": "Which single change would you expect to give the biggest saving, and why?"
+  },
+  {
+   "id": "boss-06",
+   "cat": "robotics",
+   "companies": [
+    "bonsai"
+   ],
+   "slot": "boss",
+   "diff": 3,
+   "q": "👑 The cameras on your orchard robots get covered in dust and spray within an hour. Design a solution.",
+   "answer": "**Clarify:** what contaminant (dry dust, wet spray drift, mud splash, dew), how fast it degrades perception, power and water available, cost per vehicle.\n\n**Options:**\n1. **Prevent:** hoods and shrouds, mount location away from wheels and sprayer, hydrophobic and anti-static window coatings\n2. **Air knife:** compressed air across the window (needs a compressor, works for dry dust and drops)\n3. **Washer + wiper:** effective but moving parts and fluid refills\n4. **Rotating or replaceable window film** (like motorsport tear-offs)\n5. **Detect and alert:** image quality metrics to flag a dirty lens and trigger cleaning or a stop\n\nLikely: **prevention + air knife triggered by an image-quality metric**, with simple manual cleaning as a fallback.\n\n**Validate:** dust chamber and spray tests, field trials measuring perception uptime.",
+   "look_for": [
+    "Characterise the contaminant",
+    "Prevent before cleaning",
+    "Closes the loop with detection"
+   ],
+   "mistakes": [
+    "Jumping to a wiper without asking about the contaminant"
+   ],
+   "followup": "How would you measure 'clean enough' from the image itself?"
+  },
+  {
+   "id": "boss-07",
+   "cat": "mechanisms",
+   "companies": [
+    "bonsai",
+    "zipline"
+   ],
+   "slot": "boss",
+   "diff": 2,
+   "q": "👑 Design a cart or device that lets one technician safely lift a 40 kg battery module into a robot at waist height.",
+   "answer": "**Requirements:** one person, ~40 kg, lift from the floor or a cart to ~0.9 m, align with rails in the robot, works on rough ground (field) or the shop floor, low cost.\n\n**Concepts:**\n- Scissor-lift cart with a lead screw or hydraulic foot pump\n- Counterbalanced arm (gas spring) that makes the module feel weightless\n- Ramp + roller rails at robot height (slide in, no lift)\n\nPick: **wheeled cart with a hand-cranked lead-screw lift and roller top**, so the module slides straight into the robot's rails.\n\n**Calcs:** lead screw torque T = F·l/(2πη): 400 N × 4 mm / (2π × 0.35) ≈ 0.7 N·m at the screw, easy by hand; make it self-locking so it holds. Frame stiffness and tip stability with the load raised (wide base). Wheel size for rough ground.\n\n**Safety:** pinch points, mechanical stop, brake on wheels, ergonomic handle heights.",
+   "look_for": [
+    "Quick concepts and a reasoned pick",
+    "A real calc",
+    "Safety and ergonomics"
+   ],
+   "mistakes": [
+    "Ignoring rough ground and stability"
+   ],
+   "followup": "How would you align the cart with the robot's rails quickly?"
+  },
+  {
+   "id": "boss-08",
+   "cat": "mechanisms",
+   "companies": [
+    "tesla"
+   ],
+   "slot": "boss",
+   "diff": 3,
+   "q": "👑 Design a test rig to measure how much power a gearbox loses to oil churning at different oil levels and temperatures.",
+   "answer": "**Goal:** churning (spin) losses vs. speed, oil level and oil temperature, separated from bearing and mesh losses.\n\n**Rig:**\n- Drive the gearbox with a motor through an **in-line torque sensor**; for no-load (spin) losses, leave the output free\n- **Measure:** input torque and speed → loss power = T·ω; oil temperature with thermocouples in the sump; ambient\n- **Control temperature:** heaters and a cooling loop on the oil or a temperature chamber\n- **Vary oil level:** a sight glass, a known fill volume; a transparent cover window to watch oil flow\n- **Separate losses:** run with gears removed (only bearings and seals), then with gears, and subtract; or vary oil level with everything else fixed\n- **Repeatability:** run-in first, multiple runs per point, check torque sensor calibration\n\n**Data:** loss maps vs. speed for each level and temperature, to feed design changes (baffles, lower oil level with jet lubrication, windage shrouds).",
+   "look_for": [
+    "Measurement chain with a torque sensor",
+    "Separation of loss sources",
+    "Temperature control and repeatability"
+   ],
+   "mistakes": [
+    "Measuring motor electrical power and calling it gearbox loss"
+   ],
+   "followup": "How would you estimate the measurement uncertainty?"
+  },
+  {
+   "id": "dd-01",
+   "cat": "deepdive",
+   "companies": [
+    "meta",
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "Walk me through the hybrid connector housing you designed at Amphenol.",
+   "answer": "**Context:** a next-generation hybrid connector concept where one push mates both plug types to a panel adaptor, instead of two separate actions.\n\n**What I did:** I designed the two-piece moulded housing in SolidWorks. The key DFA move was **merging a purchased power plug into the moulded body** so both mould as one part, holding the plug on its **existing latches** so we didn't need a second latch, and **keying it so it can only mate one way**.\n\n**How I checked it:** a tolerance stack-up across 5 contributors (worst-case, RSS and modified RSS) showed a robust panel fit at Z = 4.4 (~6 ppm), and SolidWorks FEA on the cap's snap-fit latch showed 2.1% peak strain, a 1.9× margin to the 4% limit, cross-checked by hand calcs.\n\n**Result:** I presented the concept, FEA and stack-up in a 9-slide design review to engineering management.\n\nKeep it at concept stage: no prototypes or test results.",
+   "look_for": [
+    "Clear problem → your decisions → how you checked them",
+    "Owns the DFA reasoning",
+    "Honest about the stage of the project"
+   ],
+   "mistakes": [
+    "Claiming prototypes, testing or production for the hybrid connector",
+    "Listing tasks instead of decisions"
+   ],
+   "followup": "Why merge the purchased plug into the moulded body instead of a separate latch?"
+  },
+  {
+   "id": "dd-02",
+   "cat": "deepdive",
+   "companies": [
+    "tesla",
+    "zipline",
+    "meta"
+   ],
+   "diff": 3,
+   "q": "In your hybrid connector stack-up, why did you use modified RSS, and what did you do about the worst-case overrun?",
+   "answer": "**Why modified RSS:** the stack had **5 contributors**. Worst-case assumes every part is at its limit in the worst direction at once, which is very unlikely with 5 parts and would over-design the fit. Plain RSS assumes every process is centred and normal, and I didn't have supplier process data yet. Modified RSS sits between: RSS with a correction factor for processes that aren't perfectly centred. It was the most realistic method for the information I had.\n\n**Result:** Z = 4.4, about 6 ppm predicted interference.\n\n**The overrun:** worst-case showed a **0.09 mm** overrun. Rather than tighten tolerances (expensive), I checked that the design could absorb it: the **connector float and the lead-in chamfer** take up that 0.09 mm.\n\n**Next step:** rerun it with real supplier tolerances for contributors 2 to 5.",
+   "look_for": [
+    "Can justify the method from the number of contributors and data available",
+    "Has a plan for the worst-case result",
+    "Knows what would make the analysis better"
+   ],
+   "mistakes": [
+    "Saying 'it made more sense' without the reasoning",
+    "Not knowing what Z = 4.4 means in ppm"
+   ],
+   "followup": "What does Z = 4.4 mean, and what assumptions sit under it?"
+  },
+  {
+   "id": "dd-03",
+   "cat": "deepdive",
+   "companies": [
+    "meta",
+    "tesla"
+   ],
+   "diff": 3,
+   "q": "Tell me about the snap-fit latch FEA on the hybrid connector cap. How did you know the result was right?",
+   "answer": "**Question:** would the cap's snap-fit latch survive assembly, and how hard is it to push on and pull off?\n\n**Method:** SolidWorks FEA at **full undercut deflection**, the worst moment during assembly. I looked at **strain**, since plastic snap fits are designed to a strain limit, not stress.\n\n**Results:**\n- **2.1% peak strain**, a **1.9× margin** to the 4% limit\n- **~25 N push-on** and **~24 N retention**, from the FEA reaction force and the hook geometry\n\n**Checking it:** I cross-checked with hand calcs (ε = 1.5·y·t/L² for a cantilever). Agreement between the two gave me confidence the model was set up right.\n\n**Insight:** a **30° lead-in** would halve push-on from ~25 N to ~13 N with no loss of retention, because the back-angled hook is self-locking.\n\n**Next:** a mesh convergence check and a full-cap model.",
+   "look_for": [
+    "Strain-based reasoning",
+    "Validation against hand calcs",
+    "Knows the model's limits and next steps"
+   ],
+   "mistakes": [
+    "Describing the result as stress",
+    "Saying 'nonlinear FEA' or claiming it was physically tested"
+   ],
+   "followup": "How would you do a mesh convergence check, and why does it matter at a latch root?"
+  },
+  {
+   "id": "dd-04",
+   "cat": "deepdive",
+   "companies": [
+    "meta",
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "You redesigned an RJ45 snap-fit latch that went to production. What did you change and why?",
+   "answer": "**Goal:** beat a competitor's retention force without breaking the latch.\n\n**Problem:** more retention usually means a stiffer or deeper hook, which raises **root stress** and the chance of cracking.\n\n**What I did:** reworked the beam geometry: [fill: what you changed, e.g., tapered the beam, increased the root radius, changed length or thickness]. That raised retention past the competitor's while **cutting peak root stress by 25%**.\n\n**Validation:** hand calcs, then SolidWorks Simulation FEA, and they agreed.\n\n**Result:** **released to production.**\n\nTie it back: higher retention and lower stress aren't a trade-off if you change how strain is distributed along the beam.",
+   "look_for": [
+    "Shows the trade-off you broke",
+    "Specific geometry change",
+    "Real outcome: production"
+   ],
+   "mistakes": [
+    "Vague 'improved the design'",
+    "Not knowing the competitor target number"
+   ],
+   "followup": "What failure would you expect if root stress were too high?"
+  },
+  {
+   "id": "dd-05",
+   "cat": "deepdive",
+   "companies": [
+    "bonsai",
+    "tesla",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "Tell me about the root cause analysis you led on failing cables at Amphenol.",
+   "answer": "**Situation:** cable assemblies were failing: wires stopped passing signal.\n\n**What I did:**\n1. **Resistance checks** to find which conductors were open or intermittent\n2. **Pull and flex testing** to reproduce the failure\n3. **Microscope inspection** of the failed strands\n\n**Finding:** at the **crimp barrel edge**, the strand ends were **flat, staggered and oxidised**: the signature of **bending fatigue**, not a bad crimp. The crimps were IPC/WHMA-A-620 compliant. The cable was flexing right where the flexible wire enters the rigid crimp, so the bending concentrated there.\n\n**Recommendation:** anchor the jacket and aramid yarn in a **longer tapered boot**, moving the bend off the crimp and spreading it over a larger radius.\n\n**Lesson:** failures cluster at stiffness transitions, and you have to look at the fracture surface before concluding.",
+   "look_for": [
+    "Systematic method",
+    "Physical evidence for the mechanism",
+    "Fix that addresses the cause, not the symptom"
+   ],
+   "mistakes": [
+    "Saying 'bad crimps' when crimps were compliant",
+    "Not explaining why fatigue happens at the crimp edge"
+   ],
+   "followup": "How would you verify the tapered boot fixes it?"
+  },
+  {
+   "id": "dd-06",
+   "cat": "deepdive",
+   "companies": [
+    "tesla",
+    "bonsai",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "You designed a test fixture at Amphenol instead of buying one. Walk me through that decision.",
+   "answer": "**Need:** measure plug **contact resistance under dynamic motion**, per **IEC 60999-1**.\n\n**Option A:** a commercial rig, about **$2K**.\n**Option B:** design our own, planned at about **$500–700**.\n\n**What I did:** designed a fixture that applies the motion the standard calls for while measuring contact resistance, made the cost case, **got management approval**, and **coordinated fabrication**.\n\n**Why it made sense:** a fraction of the cost, and we could tailor it to our plugs.\n\n**Be honest:** I don't have measured results from it yet; the next step is the first measurements once it's built.\n\n[fill: how the fixture moves the plug, how resistance is measured (4-wire?), and what you'd check to trust its data]",
+   "look_for": [
+    "Cost-benefit reasoning",
+    "Ownership: proposed, got approval, coordinated",
+    "Knows how to prove a fixture gives good data"
+   ],
+   "mistakes": [
+    "Overclaiming results",
+    "Not knowing what the standard requires"
+   ],
+   "followup": "How would you prove your fixture's measurements match the commercial rig's?"
+  },
+  {
+   "id": "dd-07",
+   "cat": "deepdive",
+   "companies": [
+    "tesla",
+    "zipline",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "Walk me through the TRIUMF pumping manifold support frame.",
+   "answer": "**Context:** ARIEL's radioactive-gas pumping manifold collects exhaust gas and routes it to decay storage tanks. It needed a wall-mounted support frame, in a **radiation area**.\n\n**Requirements I set:**\n- Tubing stress ≤ **107 MPa** (304 SS yield 215 MPa / factor of safety 2)\n- Sag ≤ **2.5 mm** (the basis of ASME B31.1 pipe-support spacing)\n- Few parts and fasteners, because every install minute in a radiation area is technician dose\n- Concrete wall mount, standard stock, bolted\n\n**Process:** ANSYS FEA of the tubing with gravity and 122.5 N of valve loads; iterated clamp placement from a first run that **failed both limits** (6.5 mm sag, 107 MPa) to **8 clamps: 49.6 MPa and 1.13 mm**, both 2.2× under the limits. Then designed a **6063 aluminium extrusion frame with Unistrut posts** sized so the clamp points barely deflect, with **25% fewer parts** than my first design.\n\n**Result:** fabrication-ready GD&T drawings; technicians built and installed it.",
+   "look_for": [
+    "Requirements with numbers and where they came from",
+    "Iteration story",
+    "Real outcome"
+   ],
+   "mistakes": [
+    "Leading with tools instead of the problem",
+    "Forgetting why part count mattered (dose)"
+   ],
+   "followup": "Why does the frame need to be much stiffer than the tubing?"
+  },
+  {
+   "id": "dd-08",
+   "cat": "deepdive",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "At TRIUMF, how did you decide where the clamps go, and why not just add lots of them?",
+   "answer": "**Method:** I let the analysis place them. First run: clamps on the two upper side pipes and four bottom legs. It failed: **6.5 mm sag** at the top riser (2.6× over) and **107 MPa** at a header junction, right at the limit.\n\nThen I iterated: find the current peak stress or sag location, add or move a clamp to relieve it, re-run. Until both limits passed.\n\n**Final:** 8 clamp points, adding the top riser and central header. **49.6 MPa** and **1.13 mm**.\n\n**Why not more clamps?** The stiffest layout wasn't the goal. **Every clamp is another install task in a radiation area**, which means more dose for technicians. So I aimed for the **fewest clamps that pass both limits with margin**.\n\nLesson: let analysis place supports rather than spacing them evenly, and define 'best' by the real constraint.",
+   "look_for": [
+    "Systematic iteration",
+    "Optimises for the real constraint (dose), not stiffness",
+    "Numbers"
+   ],
+   "mistakes": [
+    "Saying you 'optimised' without defining for what"
+   ],
+   "followup": "How would you make that iteration faster next time?"
+  },
+  {
+   "id": "dd-09",
+   "cat": "deepdive",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 3,
+   "q": "Your TRIUMF FEA modelled clamps as rigid fixed supports. How did you justify that, and how wrong could it be?",
+   "answer": "**Assumption:** each clamp is a fixed support. That's only valid if the frame and clamps are **much stiffer** than the tubing.\n\n**How I made it true:** I turned the assumption into a **requirement on the frame**: I analysed the frame in its own FEA and sized it so the clamp points barely deflect. Unistrut posts directly under the upper clamps and a shared rail for the four bottom-leg clamps.\n\n**What it misses:** real clamps have some compliance (rubber liners, bolt slip, Unistrut channel flex), so real sag will be **somewhat higher than 1.13 mm**. With 2.2× margin on the 2.5 mm limit, there's room.\n\n**What I'd do next:** model the clamps' actual stiffness (springs at each support) to see how much sag grows; also add a seismic load case, which wasn't analysed.\n\nValidation: hand calcs and a review with ANSYS-experienced engineers.",
+   "look_for": [
+    "Knows the assumption and its consequences",
+    "Turned it into a design requirement",
+    "Bounds the error with margin"
+   ],
+   "mistakes": [
+    "Not knowing what the boundary condition implies"
+   ],
+   "followup": "How would you model clamp stiffness in ANSYS?"
+  },
+  {
+   "id": "dd-10",
+   "cat": "deepdive",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 3,
+   "q": "You only analysed gravity and valve weights at TRIUMF. How would you add a seismic load case?",
+   "answer": "Be upfront: only static gravity plus valve weights were analysed; seismic and thermal cases weren't.\n\n**Seismic, simplest approach (equivalent static):** apply horizontal and vertical accelerations from the site's seismic spec (e.g., a fraction of g in each direction, set by the building code and TRIUMF's standards) as body loads, combined with gravity. Check tubing stress, clamp and anchor loads, and concrete anchor capacity.\n\n**Better (modal + response spectrum):** run a modal analysis to find natural frequencies; if the first mode is low enough to be excited, use the site **response spectrum** to get the dynamic response.\n\n**Thermal:** if the manifold sees temperature changes, check thermal expansion against the clamps, since fixed clamps resist expansion and create stress.\n\nAnchor design to concrete would need its own check (pull-out, edge distance).",
+   "look_for": [
+    "Honest about scope",
+    "Equivalent static vs. response spectrum",
+    "Thinks about anchors and thermal"
+   ],
+   "mistakes": [
+    "Bluffing that seismic was covered"
+   ],
+   "followup": "What natural frequency would you want the manifold system to have?"
+  },
+  {
+   "id": "dd-11",
+   "cat": "deepdive",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "Why did you build the TRIUMF frame from aluminium extrusion and Unistrut instead of a welded steel frame?",
+   "answer": "[fill: confirm the reasons you actually used]. Likely reasons, based on the project's constraints:\n\n- **Bolted from stock parts:** no welding, so technicians assemble it quickly in place and it can be adjusted or modified. That matters in a radiation area where install time is dose.\n- **Standard, available stock:** 6063 anodised extrusion with gussets and Unistrut channel are off-the-shelf.\n- **Adjustability:** slotted channel lets clamp positions match the FEA locations without custom drilling.\n- **Mass:** aluminium is light to handle and mount.\n- **Stiffness:** the frame only had to be much stiffer than the tubing at the clamp points, which gussets and short spans achieve without welded steel.\n\nTrade-off: welded steel is stiffer per section and cheaper for one-off heavy loads, but needs a welder, inspection, and can't be easily adjusted.",
+   "look_for": [
+    "Ties material choice to the radiation-area constraint",
+    "Recognises trade-offs"
+   ],
+   "mistakes": [
+    "'It's what was available' with no reasoning"
+   ],
+   "followup": "What would change if loads were 10× higher?"
+  },
+  {
+   "id": "dd-12",
+   "cat": "deepdive",
+   "companies": [
+    "bonsai",
+    "meta"
+   ],
+   "diff": 2,
+   "q": "On your force-feedback gripper, why did you choose a rack-and-pinion over a linkage?",
+   "answer": "**Requirements:** parallel, symmetric jaws that keep objects centred; 10–75 mm objects; 0.5–2 N grip force; cheap, printable.\n\n**Linkage:** common in grippers, but **tolerance stacks across several pivots**, especially with printed parts and pin clearances. Motion is also nonlinear, so jaw position vs. servo angle is harder to control.\n\n**Rack-and-pinion:** a rack moves exactly **r·θ**, so jaw position is **linear** in servo angle. **One pinion drives two opposed racks**, so both jaws move symmetrically with one actuator. Fewer pivots, less play.\n\nTrade-off: gear **backlash** becomes force error, and racks need good guidance. So I chose a gear profile to minimise backlash and ran the jaws on **Ø5 mm steel rods** to cut friction from printed slides.\n\nThis is at the design stage: CAD, calcs and code are done, the prototype isn't built yet.",
+   "look_for": [
+    "Requirement-driven choice",
+    "Knows the downside of the choice and how they mitigated it",
+    "Honest status"
+   ],
+   "mistakes": [
+    "Implying it's been built and tested"
+   ],
+   "followup": "What's the jaw position error from backlash, and how would you measure it?"
+  },
+  {
+   "id": "dd-13",
+   "cat": "deepdive",
+   "companies": [
+    "bonsai"
+   ],
+   "diff": 3,
+   "sketch": "Draw the pinion with two racks, the servo torque T, pitch radius r and the force on each jaw.",
+   "q": "How did you size the 48-tooth pinion on your gripper from the servo's stall torque?",
+   "answer": "**Pinion:** 48 teeth, 24 diametral pitch → pitch diameter 2 in = **50.8 mm**, r = 25.4 mm.\n\n**Stroke:** the MG90S turns 90° (π/2). Each rack moves r·θ = 25.4 × π/2 ≈ 40 mm, so **~80 mm total opening** across both jaws.\n\n**Force:** one pinion drives two racks, so T = r(F₁ + F₂) → **F per jaw = T / (2r)**. At MG90S stall (~1.8 kgf·cm ≈ 0.18 N·m at 4.8 V, from the datasheet): 0.18 / (2 × 0.0254) ≈ **3.6 N per jaw**, ideal, ignoring friction. The target was 2 N.\n\n**Trade-off:** a bigger pinion gives more stroke and less force. I traded stroke for force to land at 80 mm with ~1.8× margin over 2 N at stall.\n\n**If 2 N isn't reached** (friction will eat into 3.6 N): a smaller pinion is the first lever, giving more force but less stroke.\n\nAlso: running near stall heats a servo, so I wouldn't run it there continuously.",
+   "look_for": [
+    "Correct force derivation with two racks",
+    "Stroke vs. force trade-off",
+    "Margin and what eats it"
+   ],
+   "mistakes": [
+    "Forgetting the torque is split between two racks",
+    "Treating stall torque as a continuous rating"
+   ],
+   "followup": "What's the servo's continuous torque, and does your 2 N setpoint stay under it?"
+  },
+  {
+   "id": "dd-14",
+   "cat": "deepdive",
+   "companies": [
+    "bonsai",
+    "meta"
+   ],
+   "diff": 3,
+   "q": "Why does your gripper close on force instead of position, and what are the risks of your sensing approach?",
+   "answer": "**Why force:** position-based closing crushes soft objects (an egg) and drops small ones. Closing to a **force setpoint** lets one gripper handle an egg or a rock without retuning.\n\n**How:** an **FSR 402** sits in a pocket behind each **TPU pad**, so it reads force on the object. A **proportional controller** on an Arduino Uno compares measured force to the setpoint (0.5–2 N) and drives the servo. The servo has its own **5 V / 3 A supply** with a shared ground so a stall can't brown out the controller.\n\n**Risks I identified:**\n- **FSRs are nonlinear and drift**, so they need calibration to force (against a load cell) and a drift test (±10% over 30 min)\n- **Friction** cuts the 3.6 N ideal\n- **Backlash** turns into force error\n- **P-only control** leaves a steady-state error; I might add integral action after testing\n\nPads are separate parts so I can swap them without reprinting the frame.",
+   "look_for": [
+    "Clear reason for force control",
+    "Knows sensor limits",
+    "Has a calibration and test plan"
+   ],
+   "mistakes": [
+    "Claiming the FSR gives accurate force without calibration"
+   ],
+   "followup": "How would you calibrate the FSRs, and what would you log?"
+  },
+  {
+   "id": "dd-15",
+   "cat": "deepdive",
+   "companies": [
+    "bonsai",
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "How will you test your gripper, and how did you decide the pass criteria?",
+   "answer": "I set the **pass criteria before building**, so the results can't bend them:\n\n- **Force vs. setpoint:** within **±0.3 N** at 0.5, 1 and 2 N\n- **Egg:** 10 lifts, held 10 s at ≤1.5 N, no slip\n- **Ping pong ball:** 10 lifts at 0.5 N, no dent\n- **100 g rock:** 10 lifts, held 10 s at 2 N, no slip\n- **Stroke:** 0–80 mm with calipers; objects 10–75 mm without changes\n- **Backlash:** under 1 mm at the fingertip\n- **Sensor drift:** within ±10% over 30 minutes\n- **Endurance:** 500 open-close cycles with no cracks\n\nThe criteria come straight from the requirements (fragile and heavy objects, size range) plus the risks I'd identified (FSR drift, backlash, printed part fatigue).\n\nNext steps: print and assemble, calibrate FSRs against a load cell with Python logging of setpoint vs. measured force, tune gain, run the tests and publish results.",
+   "look_for": [
+    "Criteria set in advance",
+    "Tied to requirements and risks",
+    "Concrete next steps"
+   ],
+   "mistakes": [
+    "Talking about results that don't exist yet"
+   ],
+   "followup": "If the egg test fails, how would you work out why?"
+  },
+  {
+   "id": "dd-16",
+   "cat": "deepdive",
+   "companies": [
+    "meta",
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "Tell me about the PDU relay enclosure on UW Formula Electric. Why did it take three prints?",
+   "answer": "**Context:** an enclosure for the car's power distribution relays. The board, its main connector and the chassis mounting points were **fixed by the team**, so the enclosure had to fit around all of them, be light, and be printable in **PETG**.\n\n**Approach:** a **parametric SolidWorks model** driven by the board outline, connector cut-out and mounting holes, so a fit problem becomes a single dimension change.\n\n**Iterations:**\n- **Print 1 (~300 g):** the board wouldn't seat. Small tolerances in the board, connector and printed walls **stacked up** beyond my modelled clearances.\n- **Print 2:** still didn't fit.\n- **Print 3:** seated flush with no interference, and **20% lighter** than print 1 (thinner walls, removed non-structural material, kept material at the loaded mounting tabs).\n\n**Lesson:** fits fail at the stack-up level, not the nominal dimension. Next time I'd **run the stack-up on paper before the first print**, which is exactly what I did later at Amphenol.",
+   "look_for": [
+    "Owns the miss and the lesson",
+    "Shows growth into later work",
+    "Numbers"
+   ],
+   "mistakes": [
+    "Hiding that it took three tries"
+   ],
+   "followup": "What clearance would you design in for an FDM printed part now?"
+  },
+  {
+   "id": "dd-17",
+   "cat": "deepdive",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "At BC Hydro's Site C, tell me about a constructability issue you caught.",
+   "answer": "[fill: ⚠️ EXAMPLE STORY. You said you don't remember a specific one. Replace this with a real one before an interview, or keep it general. Don't tell an invented story as fact.]\n\n**Example of the shape a good answer takes:**\n**Situation:** reviewing P&IDs and mechanical layouts for a [system, e.g., a cooling-water line] against codes and standards.\n**Task:** check that what the drawings showed could actually be built and maintained.\n**Action:** I noticed [e.g., an isolation valve on the layout that sat behind a cable tray, with no access to operate or maintain it]. I checked it against [the P&ID, clearance requirements], raised it with [the lead engineer], and redlined a fix [e.g., relocating the valve with a short spool piece].\n**Result:** the modification was **adopted into the build**, and I verified the installation in a **field inspection**.\n\n**What it shows:** reading drawings critically against how things are really built and maintained, and following through in the field.",
+   "look_for": [
+    "Concrete issue and fix",
+    "Field follow-through",
+    "Honest framing"
+   ],
+   "mistakes": [
+    "Telling an invented story as true",
+    "Staying vague ('I reviewed drawings')"
+   ],
+   "followup": "How did you know your redline was right before raising it?"
+  },
+  {
+   "id": "beh-01",
+   "cat": "behavioural",
+   "companies": [
+    "tesla",
+    "bonsai",
+    "zipline",
+    "meta"
+   ],
+   "diff": 1,
+   "q": "Tell me about yourself. (Aim for 60–90 seconds.)",
+   "answer": "Shape: **present → past → why this role**.\n\n\"I'm a third-year Mechanical Engineering student at Waterloo. I've done three co-op terms, and what ties them together is taking a part from requirements to something that gets built, and checking it with analysis along the way.\n\nMost recently at **Amphenol**, I designed connector housings and snap fits, ran tolerance stack-ups and FEA, released a redesigned RJ45 latch to production, and led a root cause analysis that traced cable failures to bending fatigue at the crimp.\n\nBefore that at **TRIUMF**, I owned a support frame for a radioactive-gas manifold, using FEA to place clamps, and saw it built and installed.\n\nOn my own I'm building a **force-controlled robotic gripper**.\n\nI'm excited about [company] because [one specific reason tied to the role: e.g., Tesla: hands-on fixtures and testing on drive units; Bonsai: validation and RCA on real field robots].\"",
+   "look_for": [
+    "Under 90 seconds",
+    "A thread that connects the jobs",
+    "Ends pointed at this role"
+   ],
+   "mistakes": [
+    "Reading the resume line by line",
+    "Starting with high school"
+   ],
+   "followup": "Which of those experiences is most relevant here, and why?"
+  },
+  {
+   "id": "beh-02",
+   "cat": "behavioural",
+   "companies": [
+    "tesla"
+   ],
+   "slot": "company",
+   "diff": 1,
+   "q": "(Tesla) Why Tesla, and why Drive Systems?",
+   "answer": "Make it specific to the team and to you:\n\n- **The work:** the Drive Systems Structures intern owns **test fixtures and apparatus from concept to results**: sketching, hand calcs and stack-ups, sourcing, building, testing, presenting. That's the loop I enjoy most: at Amphenol I designed a test fixture and led an RCA with physical testing, and at TRIUMF I saw my frame go from FEA to a real build.\n- **The way they work:** first-principles thinking, flat structure, interns doing real work from day one. I like being challenged on my numbers.\n- **The product:** drive units are where structures, gears, sealing, NVH and manufacturing all meet, in a product built at enormous volume.\n- **Mission:** accelerating the transition to sustainable energy, and seeing the work on the road.\n\n[fill: one personal line, e.g., what first got you interested in Tesla or EV drivetrains]",
+   "look_for": [
+    "Knows what this team does",
+    "Links to your experience",
+    "Genuine, not generic"
+   ],
+   "mistakes": [
+    "Only talking about Elon or the brand",
+    "Generic 'I love cars'"
+   ],
+   "followup": "What do you know about how a drive unit is built?"
+  },
+  {
+   "id": "beh-03",
+   "cat": "behavioural",
+   "companies": [
+    "bonsai"
+   ],
+   "slot": "company",
+   "diff": 1,
+   "q": "(Bonsai Robotics) Why Bonsai, and are you willing to relocate to Watsonville?",
+   "answer": "- **The work fits me:** the team mentioned **hardware validation testing and RCA of failed units**, using your test tools and **robot telemetry**. I've done RCA from first symptom to physical evidence at Amphenol (resistance checks, pull/flex tests, microscopy), and I set test pass criteria before building on my gripper. I'd like to do that on robots running in real fields.\n- **The product:** vision-based autonomy for off-road farm equipment and the Amiga vehicles. Hardware that has to survive dust, vibration, sun and washing is a great engineering problem.\n- **Impact:** labour shortages in agriculture are real, and a small team means my work reaches the fleet quickly.\n- **Relocation:** **yes**, I'm happy to relocate to Watsonville for the term. [fill: confirm availability dates]\n\nAsk back: what failure modes are you seeing most in the field right now?",
+   "look_for": [
+    "References what they told you about the role",
+    "Concrete link to your RCA and testing work",
+    "Clear yes on relocation"
+   ],
+   "mistakes": [
+    "Treating it as a backup to Tesla",
+    "Not knowing what the company makes"
+   ],
+   "followup": "A robot comes back from the field dead. What do you do first?"
+  },
+  {
+   "id": "beh-04",
+   "cat": "behavioural",
+   "companies": [
+    "zipline"
+   ],
+   "slot": "company",
+   "diff": 1,
+   "q": "(Zipline) Why Zipline?",
+   "answer": "- **Mission:** autonomous delivery of medical supplies, food and goods, at scale on several continents. Hardware that directly helps people get what they need.\n- **The engineering:** Zipline says the drone is only a small part of what they built. The production systems, docks, batteries and test equipment are where reliability is won. I like the manufacturing side: fixtures, tolerance stacks, poka-yoke, and testing that proves a process.\n- **Fit:** I've designed a test fixture and run stack-ups and RCA. I want to learn how to design equipment that hits targets like cycle time, first-pass yield and uptime.\n- **Speed:** they talk about first principles and fast iteration, which is how I like to work.\n\n[fill: anything personal: a news story, a talk, someone you know there]",
+   "look_for": [
+    "Knows it's more than drones",
+    "Interest in production and reliability",
+    "Specific"
+   ],
+   "mistakes": [
+    "'Drones are cool'"
+   ],
+   "followup": "How would you design a fixture to reduce a station's cycle time by 30%?"
+  },
+  {
+   "id": "beh-05",
+   "cat": "behavioural",
+   "companies": [
+    "bonsai",
+    "tesla",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "Tell me about the hardest technical problem you've solved.",
+   "answer": "Use the **Amphenol cable RCA** (STAR):\n\n**S:** cable assemblies were failing in a way that stopped them passing signal, and nobody knew why.\n**T:** I led the root cause analysis.\n**A:** I narrowed it down with **resistance checks** to find which conductors were failing, reproduced it with **pull and flex testing**, then put the failed strands under a **microscope**. The strand ends at the **crimp barrel edge** were flat, staggered and oxidised: bending fatigue. The crimps themselves were IPC/WHMA-A-620 compliant, so the obvious answer (a bad crimp) was wrong. The real cause was the cable flexing right at the stiffness change where it enters the crimp.\n**R:** I recommended anchoring the jacket and aramid yarn in a **longer tapered boot** to move the bend away from the crimp and spread it over a bigger radius. [fill: what happened next: adopted? tested?]\n\n**Takeaway:** look at the physical evidence before accepting the obvious cause.",
+   "look_for": [
+    "Your actions, in 'I'",
+    "Evidence-based reasoning",
+    "A lesson you'd reuse"
+   ],
+   "mistakes": [
+    "Too much detail on the setup, not enough on what you did",
+    "'We' throughout"
+   ],
+   "followup": "What would you have done if the microscope hadn't shown anything conclusive?"
+  },
+  {
+   "id": "beh-06",
+   "cat": "behavioural",
+   "companies": [
+    "tesla",
+    "meta",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "Tell me about a time a design of yours didn't work the first time.",
+   "answer": "Use the **Formula Electric PDU enclosure**:\n\n**S:** I designed a printed enclosure for the car's power distribution relays. The board, connector and chassis mounts were fixed by the team.\n**T:** it had to fit flush around all of them, be light and printable.\n**A:** my first print didn't fit: the board wouldn't seat. Each dimension was right on its own, but the **tolerances of the board, connector and printed walls stacked up** beyond my clearances. Neither did print 2. Because I'd built a **parametric model**, each fix was a dimension change and a reprint; I measured each print against the real board and adjusted.\n**R:** print 3 seated **flush** and was **20% lighter** than print 1.\n\n**Lesson:** I'd run the stack-up on paper before the first print. And I did: at Amphenol I ran worst-case, RSS and modified RSS stack-ups before committing the hybrid connector design.",
+   "look_for": [
+    "Owns the mistake",
+    "Specific lesson",
+    "Shows you applied it later"
+   ],
+   "mistakes": [
+    "Picking a fake failure ('I work too hard')",
+    "Blaming the printer"
+   ],
+   "followup": "What clearances do you design for FDM parts now?"
+  },
+  {
+   "id": "beh-07",
+   "cat": "behavioural",
+   "companies": [
+    "tesla",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "Tell me about a time you disagreed with a senior engineer or pushed back on a decision.",
+   "answer": "[fill: you said you'll add stories later. Use a real one. Good candidates: a TRIUMF design review where your FEA disagreed with someone's intuition about clamp spacing, or an Amphenol review of the snap-fit or stack-up method.]\n\n**Structure that works:**\n**S/T:** what the disagreement was about, and why it mattered.\n**A:** you **brought data** (FEA, a hand calc, a stack-up), asked questions to understand their reasoning, and proposed a way to settle it (a quick test, a second analysis, a review).\n**R:** what was decided. It's fine if you turned out to be wrong; say what you learned.\n\nPossible frame from TRIUMF: evenly spaced clamps vs. FEA-placed clamps. The analysis showed the first layout failed both limits (6.5 mm sag, 107 MPa), which made the case for placing clamps by analysis.",
+   "look_for": [
+    "Respectful, data-driven",
+    "Curious about the other view",
+    "Clear outcome"
+   ],
+   "mistakes": [
+    "Making the other person look foolish",
+    "No resolution"
+   ],
+   "followup": "What would you do if they still disagreed after seeing your data?"
+  },
+  {
+   "id": "beh-08",
+   "cat": "behavioural",
+   "companies": [
+    "tesla",
+    "bonsai",
+    "zipline"
+   ],
+   "diff": 2,
+   "q": "Tell me about a time you had to deliver under a tight deadline.",
+   "answer": "[fill: pick a real moment. Candidates: getting the TRIUMF frame drawings out before the end of your 4-month term; preparing the 9-slide hybrid connector design review at Amphenol; a Formula Electric deadline before competition.]\n\n**What to show:**\n- How you **prioritised**: what had to be done vs. nice to have\n- How you **cut scope smartly** (e.g., the fewest clamps that pass, rather than the perfect layout)\n- How you **communicated early** if something was at risk\n- The result, on time, and what you'd do differently\n\nExample frame from TRIUMF: four months to go from requirements to fabrication-ready drawings; you used FEA iteration to converge fast and kept the frame to bolted stock parts (25% fewer parts) so it could be built and installed quickly.",
+   "look_for": [
+    "Prioritisation",
+    "Early communication",
+    "Result"
+   ],
+   "mistakes": [
+    "Heroics ('I worked all night') as the main point"
+   ],
+   "followup": "What did you choose not to do?"
+  },
+  {
+   "id": "beh-09",
+   "cat": "behavioural",
+   "companies": [
+    "tesla",
+    "bonsai",
+    "zipline"
+   ],
+   "diff": 1,
+   "q": "Tell me about a time you took ownership of something beyond your assigned task.",
+   "answer": "Use the **Amphenol test fixture**:\n\n**S:** the team needed to measure plug **contact resistance under dynamic motion** to IEC 60999-1. The obvious path was buying a commercial rig for about **$2K**.\n**T:** nobody asked me to design one, but I thought we could do it for much less.\n**A:** I designed a fixture to meet the standard, estimated it at about **$500–700**, made the case to management, **got approval**, and **coordinated fabrication** with the shop.\n**R:** the team gets a tailored fixture at a fraction of the cost. [fill: status: built? first measurements?]\n\nWhat it shows: I look for cheaper, faster ways to get the data a team needs, and I follow through.",
+   "look_for": [
+    "Initiative and follow-through",
+    "Numbers",
+    "Business sense"
+   ],
+   "mistakes": [
+    "Overclaiming results that don't exist yet"
+   ],
+   "followup": "How would you prove your fixture's data is as good as the commercial rig's?"
+  },
+  {
+   "id": "beh-10",
+   "cat": "behavioural",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "Tell me about a time you had to learn something new quickly.",
+   "answer": "[fill: pick the real one. Strong candidates:]\n- **TRIUMF:** designing for a **radiation area** (where part count and install time are about technician dose) and using **ANSYS** for clamp placement on a 304 stainless manifold, with an ASME B31.1-based sag limit.\n- **Amphenol:** connector-specific standards (IPC/WHMA-A-620 crimps, IEC 60999-1) and snap-fit design to strain limits.\n\n**Structure:**\n**S/T:** what you didn't know and why it mattered\n**A:** how you learned it (standards, senior engineers, hand calcs to check the software, small test cases)\n**R:** what you delivered with it\n\nKey point to land: you **checked your new tool against hand calcs** instead of trusting it blindly.",
+   "look_for": [
+    "A learning method, not just 'I read about it'",
+    "Validation of what you learned"
+   ],
+   "mistakes": [
+    "Choosing something trivial"
+   ],
+   "followup": "How do you know when you understand something well enough to rely on it?"
+  },
+  {
+   "id": "beh-11",
+   "cat": "behavioural",
+   "companies": [
+    "tesla",
+    "bonsai",
+    "zipline",
+    "meta"
+   ],
+   "diff": 1,
+   "q": "What project are you most proud of, and why?",
+   "answer": "Pick one and go deep. Good choice: the **TRIUMF manifold frame**, because it went from requirements to a real build:\n\n- I **owned** it end to end: requirements (107 MPa, 2.5 mm sag, radiation area), analysis, frame design, GD&T drawings\n- I learned to **let analysis drive design**: the first clamp layout failed (6.5 mm sag), and iterating took it to 8 clamps at 1.13 mm and 49.6 MPa\n- I designed for the **real constraint**, technician dose, with 25% fewer parts\n- The highlight was **seeing it built** in aluminium and Unistrut on the wall\n\nAlternative for robotics roles: the **gripper**, because you defined the requirements yourself. Be clear it's at the design stage.",
+   "look_for": [
+    "Ownership and depth",
+    "Why it matters to you",
+    "Lands on something relevant to the role"
+   ],
+   "mistakes": [
+    "Listing several projects shallowly"
+   ],
+   "followup": "What would you do differently if you did it again?"
+  },
+  {
+   "id": "beh-12",
+   "cat": "behavioural",
+   "companies": [
+    "tesla",
+    "bonsai"
+   ],
+   "diff": 2,
+   "q": "Tesla says projects change quickly depending on what's hot. Tell me about a time you worked with ambiguity.",
+   "answer": "Good story: the **gripper**, where no one gave you requirements:\n\n**S/T:** a personal project with no spec. I had to decide what 'good' meant.\n**A:** I **wrote my own requirements** (10–75 mm objects, 0.5–2 N grip, ~100 g payload, parallel jaws, cheap), picked an architecture against them (rack-and-pinion over linkage), **did the calcs before CAD** (3.6 N ideal vs. 2 N target, 80 mm stroke), and set **test pass criteria before building**.\n**R:** a design where every choice traces back to a requirement, and a test plan that will tell me if it works.\n\nAlternative: TRIUMF, where you turned a loose 'support the manifold' ask into numeric limits (107 MPa from yield/2, 2.5 mm from ASME B31.1 practice).\n\nPoint to land: when it's ambiguous, I **write down assumptions and requirements**, check them with the team, and move.",
+   "look_for": [
+    "Turns ambiguity into explicit requirements",
+    "Moves without waiting",
+    "Checks assumptions with others"
+   ],
+   "mistakes": [
+    "Waiting for someone to clarify"
+   ],
+   "followup": "How do you handle priorities changing halfway through?"
+  },
+  {
+   "id": "beh-13",
+   "cat": "behavioural",
+   "companies": [
+    "meta",
+    "tesla"
+   ],
+   "diff": 2,
+   "q": "Tell me about a time you had to convince people above you of a technical idea.",
+   "answer": "Two good options:\n\n**1. Hybrid connector design review (Amphenol):** I presented the concept, snap-fit FEA and tolerance stack-up in a **9-slide design review to engineering management**. Show how you structured it: problem → concept → evidence (2.1% strain with 1.9× margin, Z = 4.4 stack-up) → risks and next steps (the 0.09 mm worst-case overrun, absorbed by float and chamfer; rerun with supplier tolerances).\n\n**2. Test fixture approval (Amphenol):** you made the cost case (about $500–700 vs. a $2K commercial rig) and got approval.\n\n**What to land:** lead with the decision you need from them, back it with numbers, be upfront about the risks, and have a clear next step. [fill: what management asked or decided]",
+   "look_for": [
+    "Structure aimed at a decision",
+    "Evidence and honest risks"
+   ],
+   "mistakes": [
+    "Overselling, hiding risks"
+   ],
+   "followup": "What question from management was hardest to answer?"
+  },
+  {
+   "id": "beh-14",
+   "cat": "behavioural",
+   "companies": [
+    "tesla",
+    "bonsai",
+    "zipline",
+    "meta"
+   ],
+   "diff": 1,
+   "q": "\"Do you have any questions for us?\" What will you ask?",
+   "answer": "Always have 3–4 ready. Make them about the work.\n\n**Tesla (Drive Systems):** \"What does a typical intern project look like right now: R&D fixtures or production parts?\" \"How do you decide when a hand calc is enough versus building a test?\" \"What makes an intern stand out on this team?\"\n\n**Bonsai:** \"What are the most common failure modes you see in the field?\" \"What does the validation and RCA workflow look like today, and where could an intern help most?\" \"What telemetry do you have on the robots, and how do you use it for failures?\"\n\n**Zipline:** \"Which station on the line is the current bottleneck?\" \"How do you balance throughput with reliability on new equipment?\"\n\n**Meta:** \"How early do product design engineers get involved with industrial design?\" \"How do you trade off comfort, thermal and mass on head-worn devices?\"\n\nEnd with: \"Is there anything about my background you'd like me to clarify?\"",
+   "look_for": [
+    "Curious about the real work",
+    "Shows you listened"
+   ],
+   "mistakes": [
+    "'No, I think you covered everything'",
+    "Asking about perks first"
+   ],
+   "followup": "Which question gets the most useful answer for deciding between offers?"
+  }
+ ]
+}
