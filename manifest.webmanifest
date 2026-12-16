@@ -2,7 +2,7 @@
   "name": "Prep Daily: interview trivia",
   "short_name": "Prep Daily",
   "description": "Daily mechanical and robotics hardware interview flashcards.",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

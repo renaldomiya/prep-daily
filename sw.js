@@ -1,6 +1,7 @@
 /* Offline support. Bump CACHE when you change app files (not needed for cards.json). */
-const CACHE = 'prepdaily-v2';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'puzzles.js', 'manifest.webmanifest', 'cards.json',
+const CACHE = 'prepdaily-v3';
+// No './' here: some static hosts don't serve a folder URL, and one missing file would stop the install.
+const SHELL = ['index.html', 'styles.css', 'app.js', 'puzzles.js', 'manifest.webmanifest', 'cards.json',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -23,7 +24,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   // App shell: cache first, refresh in the background.
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => {
+  const isPage = req.mode === 'navigate';
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(h => h || (isPage ? caches.match('index.html') : undefined)).then(hit => {
     const net = fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
