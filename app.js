@@ -6,7 +6,7 @@
   'use strict';
 
   const STORE_KEY = 'prepdaily.v1';
-  const APP_VERSION = '1.1.0';
+  const APP_VERSION = '1.2.0';
 
   // ---------- Reference data ----------
   const CATS = {
@@ -50,6 +50,8 @@
   let tab = 'today';
   let timerHandle = null;
   let drillSel = { cats: new Set(), cos: new Set(), sketch: false, boss: false };
+  let learnView = null;    // null = topic list, 'cheat' = cheat sheet, or a topic id
+  let cheatQ = '';
 
   function defaultState() {
     return {
@@ -472,7 +474,7 @@
     stopTimer();
     document.body.classList.toggle('studying', !!session);
     if (session) return renderStudy();
-    ({ today: renderToday, drill: renderDrill, stats: renderStats, more: renderMore })[tab]();
+    ({ today: renderToday, learn: renderLearn, drill: renderDrill, stats: renderStats, more: renderMore })[tab]();
   }
 
   function greeting() {
@@ -659,6 +661,110 @@
     `;
   }
 
+
+  // ---------- Learn ----------
+  const LEARN = window.LEARN || { topics: [], byGen: {}, byCat: {} };
+  const topicById = id => LEARN.topics.find(t => t.id === id);
+  // Which lesson explains a card: generated template, then keywords, then category.
+  const KEYWORDS = [
+    [/buckl|column|strut/i, 'buckling'], [/cools? (faster|down)|conduct|convect|radiat|heat sink|\bfins?\b|emissiv/i, 'heat'],
+    [/heat|thermal|expan|hot|cold|freez|temperature/i, 'thermal'],
+    [/bolt|preload|clevis|lug nut|thread/i, 'bolts'], [/spring/i, 'springs'], [/vibrat|resonan|natural freq|shak|unbalanc/i, 'vibration'],
+    [/fatigue|crack|beach mark|notch|fillet/i, 'fatigue'], [/gear|pulley|belt|lead screw|ball screw/i, 'drives'],
+    [/motor|battery|wheel|torque at|drone|quadcopter/i, 'motors'], [/pressure|pipe|tank|water|balloon|fluid|flow/i, 'pressure'],
+    [/twist|torsion|shaft/i, 'torsion'], [/hollow|tube|i-beam|rib|section|plank|on edge/i, 'sections'],
+    [/bending stress|peak stress|moment/i, 'bending'], [/beam|bend|cantilever|deflect|sag/i, 'deflection'], [/stress.strain|yield|ductile|brittle|elongation/i, 'ss-curve'],
+    [/snap|mould|mold|draft/i, 'dfm'], [/tolerance|stack|fit|datum|dowel/i, 'tolerances'],
+  ];
+  function topicFor(c) {
+    if (!c) return null;
+    if (c.srsId && c.srsId.startsWith('pz-')) { const k = c.srsId.slice(3); if (LEARN.byGen[k]) return topicById(LEARN.byGen[k]); }
+    if (c.cat === 'puzzles' || c.cat === 'mechanics' || c.cat === 'materials') {
+      for (const [re, id] of KEYWORDS) if (re.test(c.q)) return topicById(id);
+    }
+    return LEARN.byCat[c.cat] ? topicById(LEARN.byCat[c.cat]) : null;
+  }
+  function eqTable(eqs) {
+    return `<div class="eqs">${eqs.map(([e, m]) => `<div class="eq"><code>${esc(e)}</code><span>${inline(m)}</span></div>`).join('')}</div>`;
+  }
+  function lessonHTML(t, inSheet) {
+    const n = (t.practice.gens || []).length + (t.practice.cats || []).length;
+    return `
+      <div class="lesson">
+        <div class="lessonhead"><span class="lemoji">${t.emoji}</span><h1>${esc(t.title)}</h1></div>
+        <p class="intro">${inline(t.intro)}</p>
+        <h3>Key ideas</h3>
+        <div class="panel"><ul class="ideas">${t.ideas.map(x => `<li>${inline(x)}</li>`).join('')}</ul></div>
+        <h3>Equations</h3>
+        <div class="panel">${eqTable(t.eqs)}</div>
+        ${t.example ? `<h3>Worked example</h3><div class="panel example">${inline(t.example)}</div>` : ''}
+        ${t.numbers && t.numbers.length ? `<h3>Numbers worth knowing</h3><div class="panel"><ul class="ideas">${t.numbers.map(x => `<li>${inline(x)}</li>`).join('')}</ul></div>` : ''}
+        ${t.traps && t.traps.length ? `<h3>Traps</h3><div class="panel traps"><ul class="ideas">${t.traps.map(x => `<li>${inline(x)}</li>`).join('')}</ul></div>` : ''}
+        ${inSheet ? '<button class="btn" data-act="closesheet">Back to the card</button>'
+          : `${n ? `<button class="btn" data-act="practice" data-t="${t.id}">🎯 Practice this · 10 cards</button>` : ''}
+             <button class="btn ghost small" style="margin-top:10px" data-act="learnhome">← All topics</button>`}
+      </div>`;
+  }
+  function renderLearn() {
+    if (learnView === 'cheat') return renderCheat();
+    const t = learnView && topicById(learnView);
+    if (t) { $view.innerHTML = lessonHTML(t, false); return; }
+    $view.innerHTML = `
+      <h1>Learn</h1>
+      <p class="sub">Short lessons on the concepts behind the cards: the intuition first, then the equations, typical numbers and the traps interviewers look for.</p>
+      <button class="btn" style="margin-top:14px" data-act="cheat">📋 Equation cheat sheet</button>
+      <div class="topics">${LEARN.topics.map(t => `
+        <button class="topic" data-act="topic" data-t="${t.id}"><span class="lemoji">${t.emoji}</span>
+          <span class="tt">${esc(t.title)}<small>${t.eqs.length} equations</small></span><span class="chev">›</span></button>`).join('')}</div>`;
+  }
+  function renderCheat() {
+    const q = cheatQ.trim().toLowerCase();
+    const groups = LEARN.topics.map(t => {
+      const eqs = q ? t.eqs.filter(([e, m]) => (e + ' ' + m + ' ' + t.title).toLowerCase().includes(q)) : t.eqs;
+      const nums = q ? (t.numbers || []).filter(x => (x + ' ' + t.title).toLowerCase().includes(q)) : (t.numbers || []);
+      if (!eqs.length && !nums.length) return '';
+      return `<div class="cheatgrp"><h3><a href="#" data-act="topic" data-t="${t.id}">${t.emoji} ${esc(t.title)}</a></h3>
+        ${eqs.length ? eqTable(eqs) : ''}${nums.length ? `<div class="nums">${nums.map(x => `<span>${inline(x)}</span>`).join('')}</div>` : ''}</div>`;
+    }).join('');
+    $view.innerHTML = `
+      <button class="btn ghost small" data-act="learnhome" style="width:auto;padding:8px 14px">← Learn</button>
+      <h1 style="margin-top:12px">Cheat sheet</h1>
+      <p class="sub">Every equation in one place. Tap a heading for the lesson.</p>
+      <input id="cheatq" class="search" type="search" placeholder="Search: torsion, hoop, k = …" value="${esc(cheatQ)}" autocomplete="off">
+      <div class="panel cheat" id="cheatbody">${groups || '<p class="sub">No matches.</p>'}</div>`;
+    const inp = document.getElementById('cheatq');
+    inp.addEventListener('input', () => {
+      cheatQ = inp.value; const pos = inp.selectionStart;
+      renderCheat();
+      const n = document.getElementById('cheatq'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {}
+    });
+  }
+  function openSheet(t) {
+    let el = document.getElementById('sheet');
+    if (!el) { el = document.createElement('div'); el.id = 'sheet'; document.body.appendChild(el); el.addEventListener('click', e => {
+      if (e.target === el || e.target.closest('[data-act=closesheet]')) closeSheet(); }); }
+    el.innerHTML = `<div class="sheetbody">${lessonHTML(t, true)}</div>`;
+    el.classList.add('open'); el.querySelector('.sheetbody').scrollTop = 0;
+    document.body.classList.add('sheetopen');
+  }
+  function closeSheet() {
+    const el = document.getElementById('sheet'); if (el) el.classList.remove('open');
+    document.body.classList.remove('sheetopen');
+  }
+  function practiceIds(t) {
+    const ids = []; const td = today();
+    const gens = (t.practice.gens || []).filter(k => window.PUZZLES && window.PUZZLES.templates.some(x => x.key === k));
+    for (let i = 0; i < 6 && gens.length; i++) {
+      const k = gens[i % gens.length];
+      ids.push(`pz-${k}#${Math.floor(Math.random() * 1e9)}`);
+    }
+    const pool = cards.filter(c => (t.practice.cats || []).includes(c.cat) && topicFor(c) === t);
+    const pool2 = pool.length >= 4 ? pool : cards.filter(c => (t.practice.cats || []).includes(c.cat));
+    drillIds(pool2, 10 - ids.length).forEach(id => ids.push(id));
+    for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+    return ids.slice(0, 10);
+  }
+
   // ---------- Study ----------
   function startSession(mode, ids) {
     if (!ids.length) { toast('No cards to study'); return; }
@@ -749,6 +855,7 @@
           ${c.look_for.length ? `<div class="sect look"><h4>What interviewers look for</h4><ul>${c.look_for.map(x => `<li>${inline(x)}</li>`).join('')}</ul></div>` : ''}
           ${c.mistakes.length ? `<div class="sect miss"><h4>Common mistakes</h4><ul>${c.mistakes.map(x => `<li>${inline(x)}</li>`).join('')}</ul></div>` : ''}
           ${c.followup ? `<div class="sect fu"><h4>Follow-up they might ask</h4><div>${inline(c.followup)}</div></div>` : ''}
+          ${topicFor(c) ? `<button class="learnlink" data-act="lesson" data-t="${topicFor(c).id}">📘 Learn the concept: ${esc(topicFor(c).title)} ›</button>` : ''}
         </div>`;
       $view.insertAdjacentHTML('beforeend', `<div class="dock">
           <div class="dockhint">${c.choices && s.choice != null ? (s.choice === c.correct ? 'Right call. Was your reasoning right too?' : 'Wrong call: Again brings this type back tomorrow') : 'How well did you know it?'}</div>
@@ -884,7 +991,7 @@
 
   // ---------- Events ----------
   document.getElementById('tabs').addEventListener('click', e => {
-    const b = e.target.closest('.tab'); if (b) { session = null; setTab(b.dataset.tab); }
+    const b = e.target.closest('.tab'); if (b) { session = null; if (b.dataset.tab === 'learn' && tab === 'learn') learnView = null; setTab(b.dataset.tab); }
   });
   const fileInput = document.getElementById('fileInput');
   fileInput.addEventListener('change', () => {
@@ -918,6 +1025,11 @@
         session = null; startSession('sprint', ids); break;
       }
       case 'choose': choose(+el.dataset.i); break;
+      case 'topic': learnView = el.dataset.t; if (tab !== 'learn') setTab('learn'); else { renderLearn(); window.scrollTo(0, 0); } break;
+      case 'cheat': learnView = 'cheat'; renderLearn(); window.scrollTo(0, 0); break;
+      case 'learnhome': learnView = null; renderLearn(); window.scrollTo(0, 0); break;
+      case 'lesson': { const t = topicById(el.dataset.t); if (t) openSheet(t); break; }
+      case 'practice': { const t = topicById(el.dataset.t); if (t) startSession('drill', practiceIds(t)); break; }
       case 'flip': if (e.target.closest('.dock') || el.classList.contains('card')) flip(); break;
       case 'rate': doRate(+el.dataset.r); break;
       case 'exit': exitSession(); break;
@@ -955,11 +1067,11 @@
   function toggle(set, k) { set.has(k) ? set.delete(k) : set.add(k); }
 
   document.addEventListener('keydown', e => {
-    if (!session) return;
+    if (!session || document.body.classList.contains('sheetopen')) { if (e.key === 'Escape') closeSheet(); return; }
     if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!session.flipped && !cardOf(session.queue[session.idx])?.choices) flip(); }
     if (!session.flipped && /^[1-3]$/.test(e.key) && cardOf(session.queue[session.idx])?.choices) { choose(+e.key - 1); return; }
     if (session.flipped && /^[1-4]$/.test(e.key)) doRate(+e.key);
-    if (e.key === 'Escape') exitSession();
+    if (e.key === 'Escape') { if (document.body.classList.contains('sheetopen')) closeSheet(); else exitSession(); }
   });
 
   // Day rollover while the app stays open.

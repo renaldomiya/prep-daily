@@ -1,7 +1,7 @@
 /* Offline support. Bump CACHE when you change app files (not needed for cards.json). */
-const CACHE = 'prepdaily-v3';
+const CACHE = 'prepdaily-v4';
 // No './' here: some static hosts don't serve a folder URL, and one missing file would stop the install.
-const SHELL = ['index.html', 'styles.css', 'app.js', 'puzzles.js', 'manifest.webmanifest', 'cards.json',
+const SHELL = ['index.html', 'styles.css', 'app.js', 'puzzles.js', 'learn.js', 'manifest.webmanifest', 'cards.json',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

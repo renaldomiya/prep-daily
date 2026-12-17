@@ -6,6 +6,7 @@ Interview trivia of the day: a phone-first flashcard app for mechanical and robo
 - **Intuition puzzles:** 120 hand-written gut-check questions (hollow vs solid, thermal expansion, bolts, springs, failures) with the reasoning and the trap.
 - **Quick puzzles:** 38 generators in `puzzles.js`, including "duels" that change the *setup* each time (material, section, supports, load, length) and ask you to call A, B or the same before you see the answer. They never run out.
 - **Keep going:** an endless mode. Due cards first, then puzzles and new cards (max 15 new deck cards a day), then study-ahead on your shakiest cards.
+- **Learn:** 21 short lessons (intuition, key equations, typical numbers, traps) and a searchable equation cheat sheet. Every card links to its lesson, and each lesson has a Practice button.
 - **Spaced repetition:** rate each card Again / Hard / Good / Easy and it comes back at the right time. Nothing waits more than 30 days, so important cards keep returning. Generated puzzles are scheduled by type, so a type you miss comes back sooner with a new setup.
 - **Streaks, XP and levels**, plus a weekly summary of your weakest categories.
 - **Drill:** filter by company, category, sketch cards or boss cards.
@@ -80,7 +81,7 @@ If you edit the JSON and the app shows no cards, the file probably has a typo (a
 
 ## Changing the app itself
 
-If you change `index.html`, `styles.css`, `app.js` or `puzzles.js`, also bump the `CACHE` name at the top of `sw.js` (e.g., `prepdaily-v3`) so phones download the new version. Card changes don't need this.
+If you change `index.html`, `styles.css`, `app.js`, `puzzles.js` or `learn.js`, also bump the `CACHE` name at the top of `sw.js` (e.g., `prepdaily-v3`) so phones download the new version. Card changes don't need this.
 
 ## Files
 
@@ -89,6 +90,7 @@ If you change `index.html`, `styles.css`, `app.js` or `puzzles.js`, also bump th
 | `index.html` | Page shell |
 | `styles.css` | Look and feel |
 | `app.js` | Everything the app does: scheduling, XP, screens, backup |
+| `learn.js` | Lessons and the cheat sheet |
 | `puzzles.js` | Puzzle generators and duels (add a template to add a new puzzle type) |
 | `cards.json` | The deck |
 | `sw.js` | Offline caching |
